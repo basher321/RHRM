@@ -1,0 +1,4 @@
+# Keep LF line endings in the working copy on every OS. migrate.ps1 compares SHA-256
+# checksums of applied migrations, so a CRLF conversion on checkout would make an
+# applied migration look edited.
+* text=auto eol=lf

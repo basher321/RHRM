@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(dropdb *)",
+      "Bash(* DROP DATABASE*)",
+      "Bash(* drop database*)",
+      "Bash(* DROP SCHEMA*)",
+      "Bash(* drop schema*)",
+      "Bash(* DROP TABLE*)",
+      "Bash(* drop table*)",
+      "Bash(* TRUNCATE *)",
+      "Bash(* truncate *)",
+      "PowerShell(Remove-Item *)",
+      "PowerShell(dropdb *)",
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(**/pgpass.conf)",
+      "Read(**/.pgpass)",
+      "PowerShell(* DROP *)",
+      "PowerShell(* drop *)",
+      "PowerShell(* TRUNCATE *)",
+      "PowerShell(* truncate *)",
+      "Bash(*.env*)",
+      "PowerShell(*.env*)",
+      "Edit(./**/.env)",
+      "Write(./**/.env)",
+      "Bash(*-delete*)",
+      "PowerShell(rmdir *)",
+      "PowerShell(ri *)",
+      "PowerShell(del *)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(git push *)",
+      "Bash(psql *)",
+      "PowerShell(psql *)",
+      "PowerShell(*migrate.ps1*)",
+      "Bash(npm install *)",
+      "Bash(pip install *)",
+      "Bash(*pip install*)",
+      "PowerShell(*pip install*)",
+      "Bash(npm i *)",
+      "Bash(npm ci*)"
+    ]
+  }
+}

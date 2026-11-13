@@ -1,0 +1,13 @@
+# Secrets: never commit
+.env
+.env.*
+*.pgpass
+pgpass.conf
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Claude Code per-user settings (shared settings.json is committed)
+.claude/settings.local.json
