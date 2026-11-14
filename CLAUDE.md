@@ -113,6 +113,11 @@ outside its Scope.
 - Sensitive values (NID number, E-TIN, bank account number) are encrypted with pgcrypto
   in `BYTEA` columns ending in `_enc`. The key comes from the backend via session setting
   `app.enc_key` and is never stored in the database or any file.
+- Every RLS policy for normal access is created TO rakub_app, rakub_report - never
+  TO PUBLIC. Every table with RLS also gets one policy named owner_all
+  FOR ALL TO rakub_owner USING (true) WITH CHECK (true), so trusted SECURITY DEFINER
+  functions owned by rakub_owner can work across offices. Such functions must check
+  the caller's permissions themselves before changing data.
 
 ## Files
 
