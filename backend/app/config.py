@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     app_version: str = "0.1.0"
     db_dir: Path = REPO_DIR / "db"
+    # Uploaded documents (spec 33 E). The folder must be outside the project and any web
+    # root, and writable; app/files.py checks it when the application starts.
+    file_store_dir: Path | None = None
+    # hr.documents allows at most 10 MB (10,485,760 bytes); a smaller limit may be set.
+    max_upload_bytes: int = Field(default=10_485_760, ge=1, le=10_485_760)
 
     @field_validator("enc_key", mode="before")
     @classmethod

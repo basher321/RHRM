@@ -1084,7 +1084,7 @@ WITH sep AS (
 fy AS (
   SELECT g::smallint AS fiscal_year
     FROM (SELECT min(hr.fiscal_year_of(e.joining_date)) AS lo FROM hr.employees e) m,
-         generate_series(m.lo, hr.fiscal_year_of(current_date)) AS g
+         generate_series(m.lo::int, hr.fiscal_year_of(current_date)::int) AS g
 )
 SELECT f.fiscal_year,
        hr.fiscal_year_label(f.fiscal_year) AS fiscal_year_label,

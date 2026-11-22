@@ -1,4 +1,4 @@
--- t186_rerun: one full-month officer (basic 5441000), November 2026.
+-- t186_rerun: one full-month officer (basic 5441000, PF rate 1000 bps), November 2026.
 --   * After calculation, hr.reset_pay_run removes the run's employee and line rows, sets
 --     status 'draft', calculated_at NULL and attempt_no 0 -> 1; inputs are kept.
 --   * After recalculation, the HOUSE_RENT formula is changed to 50% and
@@ -29,6 +29,7 @@ DECLARE
   v_scale     uuid;
   v_grade     uuid;
   v_fix       uuid;
+  v_acc       uuid;
   v_payroll   uuid;
   v_hr        uuid;
   v_arrear    uuid;
@@ -100,6 +101,10 @@ BEGIN
   VALUES (v_emp, v_grade, 1, 5441000, 'initial', '2010-01-01') RETURNING id INTO v_fix;
   PERFORM set_config('app.user_id', v_sa::text, true);
   UPDATE hr.pay_fixations SET status = 'issued' WHERE id = v_fix;
+  -- PF account at 1000 bps, so PF_EMP is 544100 and deductions are 560100 (as in t184).
+  INSERT INTO hr.pf_accounts (employee_id, alphabet, opened_on, first_posting_office_id)
+  VALUES (v_emp, 'T', '2010-01-01', v_branch) RETURNING id INTO v_acc;
+  INSERT INTO hr.pf_contribution_rates (account_id, rate_bps, effective_from) VALUES (v_acc, 1000, '2010-01-01');
   PERFORM hr.set_bank_account(v_emp, 'Rajshahi Krishi Unnayan Bank', 'T186 Branch', '1860000000001', NULL, '2010-01-01');
 
   INSERT INTO hr.pay_cycles (cycle_code, cycle_kind, name_en)

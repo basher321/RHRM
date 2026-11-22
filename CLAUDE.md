@@ -14,6 +14,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   production server or database.
 - Before any command that changes data, files outside this project, or installed
   software, explain what it will do and wait for the user's yes.
+- The only code allowed to remove rows from live tables is the archive function
+  archive.run_archive(), and only for these log tables: audit.log,
+  hr.attendance_punches, hr.login_attempts, hr.report_runs. It copies rows to the
+  archive schema first and removes them in the same transaction. Business tables are
+  never archived or deleted.
+- Backup scripts may read the database (pg_dump) and copy the file store. They never
+  drop, restore over, or overwrite the live database. Restores are done by a DBA
+  into a separate database.
 
 ## Project status
 

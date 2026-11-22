@@ -25,6 +25,7 @@ def test_bad_enc_key_names_the_variable_not_the_value() -> None:
             env="production",
             db_dsn=f"postgresql://rakub_app:{DUMMY_PASSWORD}@localhost/rakub_hr_dev",
             enc_key=short_key,
+            session_secret=DUMMY_SESSION_SECRET,
         )
     message = str(info.value)
     assert "RAKUB_ENC_KEY" in message
@@ -34,7 +35,12 @@ def test_bad_enc_key_names_the_variable_not_the_value() -> None:
 
 def test_enc_key_required_in_production() -> None:
     with pytest.raises(SettingsError) as info:
-        load_settings(_env_file=None, env="production", db_dsn="postgresql://rakub_app@localhost/x")
+        load_settings(
+            _env_file=None,
+            env="production",
+            db_dsn="postgresql://rakub_app@localhost/x",
+            session_secret=DUMMY_SESSION_SECRET,
+        )
     assert "RAKUB_ENC_KEY" in str(info.value)
 
 

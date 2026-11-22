@@ -19,6 +19,7 @@ from app.config import Settings, load_settings
 from app.context import RequestContextMiddleware
 from app.db import Database
 from app.errors import error_response, register_error_handlers
+from app.files import check_store
 from app.logging_setup import setup_logging
 from app.renderers import XmlRendererMiddleware
 from app.routers import (
@@ -31,7 +32,12 @@ from app.routers import (
     approvals,
     audit,
     auth,
+    documents,
+    employee_background,
+    employees,
     health,
+    lookups,
+    me_employee,
     users_admin,
 )
 from app.security import passwords
@@ -64,6 +70,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     setup_logging(settings.log_level)
     passwords.configure(settings.argon2_time_cost, settings.argon2_memory_cost, settings.argon2_parallelism)
+    # Spec 33: the document store must exist outside the project and be writable; a
+    # FileStoreError here stops the start with a message that says what to fix.
+    file_store = check_store(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -85,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/openapi.json" if development else None,
     )
     app.state.settings = settings
+    app.state.file_store = file_store
 
     register_error_handlers(app)
     app.include_router(health.router)
@@ -99,6 +109,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_params.router)
     app.include_router(approvals.router)
     app.include_router(audit.router)
+    # Employee APIs (spec 33). employees before employee_background and documents.
+    app.include_router(employees.router)
+    app.include_router(employee_background.router)
+    app.include_router(documents.router)
+    app.include_router(lookups.router)
+    app.include_router(me_employee.router)
 
     # add_middleware puts each new middleware outside the previous one.
     app.add_middleware(CsrfMiddleware, secret=settings.session_secret, cookie_name=settings.cookie_name)

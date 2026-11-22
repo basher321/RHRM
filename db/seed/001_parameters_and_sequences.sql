@@ -32,7 +32,7 @@ VALUES
    'Annual interest rate credited to provident fund balances, in basis points (placeholder: CONFIRM WITH RAKUB)'),
   ('base_currency',           'financial',  'text',    'BDT',  '2000-01-01',
    'Currency code for all money amounts')
-ON CONFLICT (param_key, effective_from) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 INSERT INTO hr.number_sequences (seq_key, prefix, pad_width, description_en)
 VALUES
