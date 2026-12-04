@@ -30,11 +30,13 @@ BEGIN
   PERFORM set_config('app.enc_key', 'SAMPLE-ONLY-development-key-not-the-backend-key', true);
 
   -- Calendars --------------------------------------------------------------------------
+  -- Only missing ones: the overlap trigger fires before ON CONFLICT could skip a row.
   INSERT INTO hr.pay_calendars (cycle_id, period_key, period_start, period_end, pay_date)
-  VALUES (v_cycle, '2026-09', '2026-09-01', '2026-09-30', '2026-09-30'),
-         (v_cycle, '2026-10', '2026-10-01', '2026-10-31', '2026-10-31'),
-         (v_cycle, '2026-11', '2026-11-01', '2026-11-30', '2026-11-30')
-  ON CONFLICT (cycle_id, period_key) DO NOTHING;
+  SELECT v_cycle, v.k, v.s, v.e, v.e
+    FROM (VALUES ('2026-09', DATE '2026-09-01', DATE '2026-09-30'),
+                 ('2026-10', DATE '2026-10-01', DATE '2026-10-31'),
+                 ('2026-11', DATE '2026-11-01', DATE '2026-11-30')) AS v (k, s, e)
+   WHERE NOT EXISTS (SELECT 1 FROM hr.pay_calendars c WHERE c.cycle_id = v_cycle AND c.period_key = v.k);
   SELECT id INTO v_cal_oct FROM hr.pay_calendars WHERE cycle_id = v_cycle AND period_key = '2026-10';
 
   -- Bank accounts -----------------------------------------------------------------------

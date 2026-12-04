@@ -21,7 +21,7 @@ from app.security.sessions import bearer_token
 
 CSRF_HEADER = "x-csrf-token"
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-EXEMPT_PATHS = frozenset({"/api/v1/auth/login"})
+EXEMPT_PATHS = frozenset({"/api/v1/auth/login", "/api/v1/devices/punches"})
 
 
 def csrf_token(secret: SecretStr, session_token: str) -> str:

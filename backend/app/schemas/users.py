@@ -4,7 +4,7 @@ import uuid
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.common import Versioned
 
@@ -29,6 +29,14 @@ class UserPatch(Versioned):
     home_office_id: uuid.UUID | None = None
     employee_id: uuid.UUID | None = None
     status: Literal["active", "disabled"] | None = None
+    # Single sign-on (spec 42 E): 'sso' or 'both' needs sso_subject 'domain\user'.
+    auth_source: Literal["local", "sso", "both"] | None = None
+    sso_subject: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,64}\\[A-Za-z0-9._$-]{1,104}$")
+
+    @field_validator("sso_subject")
+    @classmethod
+    def _lower_subject(cls, value: str | None) -> str | None:
+        return value.lower() if value is not None else None
 
 
 class RoleAssign(BaseModel):

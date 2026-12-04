@@ -1,0 +1,6 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.certificate_no %}Ref: {{ r.certificate_no }}{% endif %}{% if r.completed_on %} &nbsp; Date: {{ r.completed_on }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Certificate of training</p>
+<p>This is to certify that {{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.designation_name_en }}, completed {{ r.course_title_en }} (batch {{ r.batch_code }}) at {{ r.institute_name_en }} held from {{ r.start_date }} to {{ r.end_date }}{% if r.result_text %} with result {{ r.result_text }}{% endif %}.</p>
+{% endblock %}

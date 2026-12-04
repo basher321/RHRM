@@ -1,0 +1,6 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.release_date %} &nbsp; Date: {{ r.release_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Release for training</p>
+<p>{{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.designation_name_en }}, {{ r.office_name_en }}, is released on {{ r.release_date }} to attend {{ r.course_title_en }} (batch {{ r.batch_code }}) at {{ r.institute_name_en }} from {{ r.start_date }} to {{ r.end_date }}.</p>
+{% endblock %}

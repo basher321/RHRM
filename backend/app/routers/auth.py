@@ -8,6 +8,11 @@ never tells whether a guessed password was right.
 
 Failed attempts are recorded by hr.record_login in a transaction that is committed
 before the error is returned, so lockout counting is never rolled back.
+
+Single sign-on (spec 42 E, security/sso.py): in 'ldap' mode a user with auth_source 'sso'
+or 'both' is checked against the directory instead of the local hash; in 'iis_windows'
+mode GET /auth/sso starts a session for the Windows user forwarded by IIS. superadmin
+always signs in locally.
 """
 
 from datetime import UTC, datetime
@@ -43,6 +48,7 @@ from app.security.sessions import (
     set_session_cookie,
     start_session,
 )
+from app.security.sso import LOCAL_ONLY_USERS, get_ldap_bind, iis_subject
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -57,6 +63,11 @@ _LOGIN_USER: LiteralString = (
 )
 _RECORD_LOGIN: LiteralString = "SELECT hr.record_login(%s, %s, %s, %s)"
 _USER_SUMMARY: LiteralString = "SELECT id, username, display_name FROM hr.app_users WHERE id = %s"
+_AUTH_SOURCE: LiteralString = "SELECT auth_source, sso_subject FROM hr.get_login_auth_source(%s)"
+_SSO_USER: LiteralString = "SELECT user_id, status FROM hr.get_sso_user(%s)"
+_LOGIN_FLAGS: LiteralString = (
+    "SELECT must_change_password, password_expired FROM hr.get_login_user(%s)"
+)
 
 _ME_USER: LiteralString = (
     "SELECT id, username, display_name, email, home_office_id"
@@ -137,10 +148,23 @@ async def login(
     async with db.transaction(ctx) as conn:
         account = await fetch_one(conn, _LOGIN_USER, (username,))
         stored_hash = account["password_hash"] if account else None
-        # Always runs (dummy hash when there is none), so timing does not reveal the user.
-        verified = await run_in_threadpool(verify_password, stored_hash, body.password)
+        directory_subject: str | None = None
+        if settings.sso_mode == "ldap" and account is not None and username not in LOCAL_ONLY_USERS:
+            source = await fetch_one(conn, _AUTH_SOURCE, (username,))
+            if source and source["auth_source"] in ("sso", "both") and source["sso_subject"]:
+                directory_subject = source["sso_subject"]
+        if directory_subject is not None:
+            bind = get_ldap_bind(request)
+            verified = await run_in_threadpool(bind, settings, directory_subject, body.password)
+        else:
+            # Always runs (dummy hash when there is none), so timing does not reveal the user.
+            verified = await run_in_threadpool(verify_password, stored_hash, body.password)
 
-        if account is None or account["status"] == "disabled" or stored_hash is None:
+        if (
+            account is None
+            or account["status"] == "disabled"
+            or (stored_hash is None and directory_subject is None)
+        ):
             reason = "unknown_user" if account is None else "disabled"
             await _record_login(conn, username, False, ctx, reason)
             failure = _invalid_credentials()
@@ -174,6 +198,53 @@ async def login(
         user=UserSummary(**user),
         must_change_password=account["must_change_password"],
         password_expired=account["password_expired"],
+        csrf_token=csrf_token(settings.session_secret, token),
+        token=token if is_api_client else None,
+    )
+
+
+def _sso_not_linked() -> AppError:
+    return AppError(401, "sso_not_linked", "This Windows account is not linked to an active HRMS user.")
+
+
+@router.get("/sso", response_model=LoginResponse, response_model_exclude_none=True)
+async def sso(request: Request, response: Response, ctx: CtxDep, db: DbDep) -> LoginResponse:
+    """Windows sign-in through IIS (RAKUB_SSO_MODE=iis_windows). The forwarded user is
+    trusted only with the right X-SSO-Proxy-Secret; a linked, active user with auth_source
+    'sso' or 'both' gets a normal session (same cookie, CSRF and timeouts as /login)."""
+    settings = _settings(request)
+    if settings.sso_mode != "iis_windows":
+        raise AppError(404, "sso_off", "Windows sign-in is not enabled on this server.")
+    subject = iis_subject(request, settings)
+    if subject is None:
+        raise AppError(401, "not_authenticated", "Sign in to continue.")
+
+    token = ""
+    user: dict[str, Any] | None = None
+    flags: dict[str, Any] | None = None
+    async with db.transaction(ctx) as conn:
+        found = await fetch_one(conn, _SSO_USER, (subject,))
+        if found is not None and found["status"] == "active":
+            await set_user(conn, found["user_id"])
+            user = await fetch_one(conn, _USER_SUMMARY, (found["user_id"],))
+        if user is not None and user["username"] not in LOCAL_ONLY_USERS:
+            status = await _record_login(conn, user["username"], True, ctx, "sso")
+            if status == "active":
+                flags = await fetch_one(conn, _LOGIN_FLAGS, (user["username"],))
+                token = new_token()
+                await start_session(
+                    conn, found["user_id"], token, ctx.client_ip, request.headers.get("user-agent")
+                )
+    if user is None or flags is None:
+        raise _sso_not_linked()
+
+    set_session_cookie(response, settings, token)
+    response.headers["Cache-Control"] = "no-store"
+    is_api_client = request.headers.get(API_CLIENT_HEADER, "").strip().lower() == "api"
+    return LoginResponse(
+        user=UserSummary(**user),
+        must_change_password=flags["must_change_password"],
+        password_expired=flags["password_expired"],
         csrf_token=csrf_token(settings.session_secret, token),
         token=token if is_api_client else None,
     )

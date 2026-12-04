@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<table>
+  <thead>
+    <tr><th>Sl.</th>{% for c in columns %}<th>{{ c.label }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr><td class="n">{{ loop.index }}</td>{% for c in columns %}<td{% if c.money %} class="n"{% endif %}>{{ r[c.name] }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+<div class="params">{{ rows | length }} record(s). End of report.</div>
+{% endblock %}

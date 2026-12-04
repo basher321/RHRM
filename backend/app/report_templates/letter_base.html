@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="letter">
+  {% block refline %}{% endblock %}
+  {% block body %}{% endblock %}
+  <div class="sign">
+  {% for slot in ["Prepared by", "Authorized signatory"] %}
+    {% set g = letterhead.signatures.get(slot) %}
+    <div>
+      <div class="img">{% if g and images.get(g.storage_key) %}<img src="{{ images.get(g.storage_key) }}" alt="">{% endif %}</div>
+      <div class="line">{{ "Authorised signatory" if slot == "Authorized signatory" else slot }}
+        {% if g %}{% if g.person_name %}<div class="who">{{ g.person_name }}</div>{% endif %}<div class="who">{{ g.position }}</div>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

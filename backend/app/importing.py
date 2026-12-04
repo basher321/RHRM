@@ -41,6 +41,51 @@ async def read_csv(upload: UploadFile, expected: Sequence[str]) -> list[CsvRow]:
     return parse_csv(raw, expected)
 
 
+async def read_table(upload: UploadFile, expected: Sequence[str]) -> list[CsvRow]:
+    """read_csv, or the first sheet of an Excel workbook (.xlsx) with the same header row.
+    Excel dates become YYYY-MM-DD; whole numbers lose a trailing '.0'."""
+    raw = await upload.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise AppError(422, "file_too_large", f"The file is larger than {MAX_BYTES // (1024 * 1024)} MB.")
+    if (upload.filename or "").lower().endswith(".xlsx") or raw[:2] == b"PK":
+        return parse_csv(xlsx_to_csv(raw), expected)
+    return parse_csv(raw, expected)
+
+
+def xlsx_to_csv(raw: bytes) -> bytes:
+    import datetime as dt  # noqa: PLC0415
+
+    from openpyxl import load_workbook  # noqa: PLC0415
+
+    try:
+        book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    except Exception:  # noqa: BLE001 - any unreadable workbook is the same input error
+        raise AppError(422, "bad_file", "The file is not a readable Excel (.xlsx) workbook.") from None
+    sheet = book.worksheets[0]
+    out = io.StringIO()
+    writer = csv.writer(out)
+    for count, cells in enumerate(sheet.iter_rows(values_only=True)):
+        if count > MAX_ROWS + 1:
+            raise AppError(422, "too_many_rows", f"The file has more than {MAX_ROWS} rows.")
+        row: list[str] = []
+        for v in cells:
+            if v is None:
+                row.append("")
+            elif isinstance(v, dt.datetime):
+                row.append(v.date().isoformat())
+            elif isinstance(v, dt.date):
+                row.append(v.isoformat())
+            elif isinstance(v, float) and v.is_integer():
+                row.append(str(int(v)))
+            else:
+                row.append(str(v))
+        while row and row[-1] == "":
+            row.pop()
+        writer.writerow(row)
+    book.close()
+    return out.getvalue().encode("utf-8")
+
+
 def parse_csv(raw: bytes, expected: Sequence[str]) -> list[CsvRow]:
     try:
         text = raw.decode("utf-8-sig")  # strips a byte-order mark if there is one

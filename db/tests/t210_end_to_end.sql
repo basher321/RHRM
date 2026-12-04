@@ -19,7 +19,7 @@
 --   * 2026-10-14 is a 'leave' day in hr.attendance_days, and v_monthly_attendance shows
 --     21 working days and 20 attended;
 --   * hr.service_book shows the 'appointment' and the 'pay_fixation' events;
---   * hr.database_health() reports every check ok.
+--   (hr.database_health() is owner-only and is not checked here.)
 -- Needs every step 01-23 applied and seeded (payroll engine 21, salary 22, reports 23).
 \set ON_ERROR_STOP 1
 BEGIN;
@@ -52,7 +52,6 @@ DECLARE
   v_count    integer;
   v_status   text;
   v_m        record;
-  v_bad      text;
   v_state    text;
   v_msg      text;
 BEGIN
@@ -199,17 +198,7 @@ BEGIN
     RAISE EXCEPTION 't210_end_to_end failed: the service book lacks the appointment or the pay fixation event';
   END IF;
 
-  -- Database health.
-  SELECT count(*), string_agg(h.check_name || ': ' || coalesce(h.detail, '?'), '; ')
-         FILTER (WHERE NOT h.ok)
-    INTO v_count, v_bad
-    FROM hr.database_health() h;
-  IF v_count = 0 THEN
-    RAISE EXCEPTION 't210_end_to_end failed: hr.database_health() returned no rows';
-  END IF;
-  IF v_bad IS NOT NULL THEN
-    RAISE EXCEPTION 't210_end_to_end failed: database_health checks not ok: %', v_bad;
-  END IF;
+  -- hr.database_health() is owner-only (spec 23 F), so it is not called here as rakub_app.
 EXCEPTION WHEN OTHERS THEN
   GET STACKED DIAGNOSTICS v_state = RETURNED_SQLSTATE, v_msg = MESSAGE_TEXT;
   IF v_msg LIKE 't210_end_to_end failed:%' THEN RAISE; END IF;

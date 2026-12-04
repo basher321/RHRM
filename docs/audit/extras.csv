@@ -1,0 +1,19 @@
+﻿item|where|added_by|why
+Employee 360 (search, points per module, full record document)|frontend/components/E360.tsx|design file HRMS_TECHNICAL.html (e360)|from the approved design, not in the docx
+Dashboard (cards, waiting for approval, recent activity)|frontend/app/(app)/page.tsx|design file (dash)|from the approved design
+Pin to my menu ('My menu')|frontend/lib/pins.ts|design file|per-user shortcut list
+Maker-checker approval requests and inbox|hr.approval_requests, /api/v1/approvals/*|spec 32|supports Annex-I authorisation parameterisation
+Self-service: /me/employee, /me/attendance (self-punch, corrections), /me/leave (apply, approvals)|routers me_*.py|specs 33, 36|employee portal
+Attendance device gateway (device keys, push API, rate limit, service account svc_attendance)|/api/v1/devices/punches, security/device_auth.py, seed 028|spec 36|for biometric / smart-card devices
+Unmatched punch linking and CSV punch import|/api/v1/attendance/unmatched, /attendance/import|spec 36|
+Sensitive value reveal log (NID / E-TIN)|hr.sensitive_reveals, /audit/sensitive-reveals|spec 33|audit of decrypted views
+Login attempt log and account lock-out|hr.login_attempts, /audit/login-attempts|spec 31/32|
+Document store with upload checks|hr.documents, /documents/*, RAKUB_FILE_STORE_DIR|spec 33|scan copies (NID, E-TIN, certificates)
+Archive schema and archive.run_archive() for log tables|archive.*|spec 01 / CLAUDE.md|automatic archiving (Annex-I) partially
+Generic register API and screens|/api/v1/registers/{key}, app/services/registers.py|spec 35|added on 2026-11-23 to connect the remaining screens
+Separations register (retirement / resignation / death orders)|/api/v1/registers/sup.sep|spec 35|needed before gratuity / pension cases
+Audit reports register|/api/v1/registers/comp.audits|spec 35|parent of audit paras
+Attendance corrections and leave balances screens|att.corr, leave.bal|spec 35/36|related screens reached by header links
+Development launcher with dev-only default settings|backend/app/dev_defaults.py, backend/tools/dev_server.py, start-dev.ps1|2026-11-23 (user request)|never applies in production
+Office-level parameter values|hr.system_parameters office_id, param_for_office()|spec 25 / 32|branch / zone level configuration
+Field help and admin menu tables|hr.field_help, hr.menu_items, /api/v1/field-help, /admin/menus|spec 32|UI not wired yet

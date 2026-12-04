@@ -9,8 +9,7 @@ from tests.conftest import AuthEnv, approval_rules_off, as_user, make_offices, m
 
 URL = "/api/v1/admin/offices/import"
 HEADER = (
-    "office_code,name_en,name_bn,office_level,parent_code,district_code,"
-    "address_line,phone,email,opened_on"
+    "office_code,name_en,name_bn,office_level,parent_code,district_code,address_line,phone,email,opened_on"
 )
 
 

@@ -143,3 +143,69 @@ Every error is returned as:
 
 Invalid input gives 422 `invalid_input`; an unknown route gives 404 `not_found`. Every
 response carries `X-Request-ID`; quote it when reporting a problem.
+
+## 9. Report files, letters and e-mail (spec 41)
+
+PDF files are printed by headless Chromium through Playwright. After installing the
+packages, install the browser once on each server (about 150 MB; an offline copy of the
+`ms-playwright` folder can be used on a server without internet):
+
+```powershell
+D:\RHRM\.venv\Scripts\python.exe -m playwright install chromium
+```
+
+The Bengali font (Noto Sans Bengali, SIL Open Font Licence, `app/fonts/OFL.txt`) is
+bundled, so reports need no internet. Files are written under
+`RAKUB_FILE_STORE_DIR\reports\<yyyy>\<mm>\` and can be downloaded by the user who ran them
+until `report_file_retention_days` (a system parameter) has passed.
+
+Settings (environment variables; put them in the server's `.env`, never in the code):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RAKUB_REPORT_WORKERS` | 4 | report files produced at the same time |
+| `RAKUB_SMTP_HOST` | (none) | mail server; without it e-mail requests answer 503 `email_not_configured` |
+| `RAKUB_SMTP_PORT` | 587 | |
+| `RAKUB_SMTP_USER`, `RAKUB_SMTP_PASSWORD` | (none) | sign-in for the mail server (the password is a secret) |
+| `RAKUB_SMTP_FROM` | hrms@rakub.org.bd | sender address (CONFIRM WITH RAKUB) |
+| `RAKUB_SMTP_USE_TLS` | true | STARTTLS |
+
+Report files may be e-mailed only to a registered user's address or to the domains in the
+`report_email_domains` parameter. The bank salary file format is one function,
+`app/reporting/bank_file.py` (`BANK_FILE_COLUMNS`); change it there when the bank confirms its
+format.
+
+## 10. Scheduled jobs, backups, log files and single sign-on (spec 42)
+
+Jobs run as `svc_scheduler` and record every run in `hr.job_runs`:
+
+```powershell
+cd D:\RHRM\backend
+..\.venv\Scripts\python.exe -m app.jobs --list
+..\.venv\Scripts\python.exe -m app.jobs health          # exit 0 ok/skipped, 1 failed
+..\.venv\Scripts\python.exe -m app.jobs attendance --date 2026-11-25 --manual
+```
+
+Backups (`docs/BACKUP_RESTORE.md`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File backend\tools\backup_now.ps1   # manual run + verify
+..\.venv\Scripts\python.exe -m app.backup verify --id 12
+```
+
+`backend\tools\register_tasks.ps1 -RunAsUser RAKUB\svc_hrms` shows the Windows scheduled
+tasks and asks before creating them. Administrators see job and backup status at
+`/api/v1/ops/jobs`, `/ops/job-runs`, `/ops/backups` (audit_trail view) and can start a job
+with `POST /api/v1/ops/jobs/{job_code}/run` (audit_trail edit).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RAKUB_BACKUP_DIR` | (none) | backup folder (outside the project; ideally another disk) |
+| `RAKUB_BACKUP_DB_DSN` | (none) | `postgresql://rakub_owner@<host>:5432/<db>` - NO password: it comes from pgpass.conf; also used by the `health` job |
+| `RAKUB_PG_BIN` | PATH / newest PostgreSQL | folder of `pg_dump.exe` and `pg_restore.exe` |
+| `RAKUB_BACKUP_KEEP_DAILY` / `_WEEKLY` / `_MONTHLY` / `_MANUAL` | 14 / 8 / 12 / 10 | backup folders kept per kind |
+| `RAKUB_LOG_DIR` | (none) | also write JSON logs to `<dir>\rakub.log`, rotated at midnight |
+| `RAKUB_LOG_KEEP_DAYS` | 30 | rotated log files kept |
+| `RAKUB_SSO_MODE` | off | `off`, `iis_windows` or `ldap` (`docs/SSO_SETUP.md`) |
+| `RAKUB_SSO_PROXY_SECRET` | (none) | iis_windows: shared secret IIS sends in `X-SSO-Proxy-Secret` (32+ characters, a secret) |
+| `RAKUB_LDAP_URL`, `RAKUB_LDAP_DOMAIN` | (none) | ldap: `ldaps://dc1.rakub.local:636` and the NetBIOS domain |

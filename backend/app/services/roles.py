@@ -143,8 +143,13 @@ async def set_permissions(conn: AsyncConnection[Any], args: SetPermissionsArgs) 
             conn,
             _UPSERT_PERMISSION,
             (
-                args.role_id, item.can_view, item.can_create, item.can_edit, item.can_approve,
-                item.can_export, item.resource_code,
+                args.role_id,
+                item.can_view,
+                item.can_create,
+                item.can_edit,
+                item.can_approve,
+                item.can_export,
+                item.resource_code,
             ),
         )
         if found is None:

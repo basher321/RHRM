@@ -1,0 +1,7 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.loan_no %}Ref: {{ r.loan_no }}{% endif %}{% if r.sanction_date %} &nbsp; Date: {{ r.sanction_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Sanction of loan</p>
+<p>A loan of Tk {{ r.sanctioned_amount_poisha }} is sanctioned to {{ r.name }} (ID {{ r.employee_no }}), {{ r.designation }}, {{ r.office }}, repayable in {{ r.installments }} instalments of Tk {{ r.installment_poisha }} from {{ r.first_installment_month }} to {{ r.last_installment_month }}{% if r.rate_text %}, interest {{ r.rate_text }}{% endif %}.</p>
+{% if r.others_text %}<p>{{ r.others_text }}</p>{% endif %}
+{% endblock %}

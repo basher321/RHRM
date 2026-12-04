@@ -1,7 +1,7 @@
 -- t190_scale_access: 5,000 generated officers across 50 test branches (5 zones x 10
 -- branches, 1,000 employees per zone), each with an issued fixation (basic 5441000)
 -- and a bank account. Four test components are added to officers_all, so the group has
--- 15 components (11 seeded + 4):
+-- 16 components (12 seeded, including the step 22 LUNCH_SUBSIDY, + 4):
 --   T190_C1 earning   fixed 10000                              order 20
 --   T190_C2 earning   percent_of BASIC at 1000 bps             order 30
 --   T190_C3 earning   formula 'ROUND(HOUSE_RENT / 10, 1)'      order 40
@@ -146,7 +146,7 @@ BEGIN
   INSERT INTO hr.user_roles (user_id, role_id, scope_kind)
   SELECT v_selfu, ro.id, 'own_record' FROM hr.roles ro WHERE ro.role_code = 'employee_self_service';
 
-  -- Four test components: officers_all then has 15.
+  -- Four test components: officers_all then has 16.
   INSERT INTO hr.pay_components (component_code, name_en, component_kind) VALUES
     ('T190_C1', 'T190 Fixed', 'earning'), ('T190_C2', 'T190 Percent', 'earning'),
     ('T190_C3', 'T190 Formula', 'earning'), ('T190_C4', 'T190 Deduction', 'deduction');
@@ -164,8 +164,8 @@ BEGIN
   SELECT count(*) INTO v_count
     FROM hr.pay_group_components gc JOIN hr.pay_components c ON c.id = gc.component_id AND c.is_active
    WHERE gc.group_id = v_group;
-  IF v_count <> 15 THEN
-    RAISE EXCEPTION 't190_scale_access failed: officers_all has % active components, expected 15', v_count;
+  IF v_count <> 16 THEN
+    RAISE EXCEPTION 't190_scale_access failed: officers_all has % active components, expected 16', v_count;
   END IF;
 
   INSERT INTO hr.pay_cycles (cycle_code, cycle_kind, name_en)
@@ -180,7 +180,7 @@ BEGIN
   v_t0 := clock_timestamp();
   v_n  := hr.calculate_pay_run(v_run);
   v_ms := round(extract(epoch FROM (clock_timestamp() - v_t0)) * 1000, 1);
-  RAISE NOTICE 't190_scale_access: calculate_pay_run for % employees with 15 components took % ms', v_n, v_ms;
+  RAISE NOTICE 't190_scale_access: calculate_pay_run for % employees with 16 components took % ms', v_n, v_ms;
   IF v_n <> 5000 THEN
     RAISE EXCEPTION 't190_scale_access failed: calculate_pay_run processed % employees, expected 5000', v_n;
   END IF;

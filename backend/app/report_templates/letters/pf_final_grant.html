@@ -1,0 +1,7 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.index_no %}Ref: {{ r.index_no }}{% endif %}{% if r.settlement_date %} &nbsp; Date: {{ r.settlement_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Final grant of Provident Fund</p>
+<p>The final settlement of PF index {{ r.index_no }} of {{ r.employee_name_en }} (ID {{ r.employee_no }}) is sanctioned ({{ r.reason }}):</p>
+<table><tr><td>Balance</td><td class="n">{{ r.balance_poisha }}</td></tr><tr><td>Interest to date</td><td class="n">{{ r.interest_to_date_poisha }}</td></tr><tr><td>Outstanding advance</td><td class="n">{{ r.outstanding_advance_poisha }}</td></tr><tr><td>Liability</td><td class="n">{{ r.liability_poisha }}</td></tr><tr><th>Net payable (Tk)</th><th class="n">{{ r.net_payable_poisha }}</th></tr></table>
+{% endblock %}

@@ -22,9 +22,25 @@ from app.updating import apply_update, with_version
 OFFICES = ListSpec(
     source=table("hr", "v_offices"),
     columns=(
-        "id", "office_code", "name_en", "name_bn", "office_level", "parent_id", "parent_name_en",
-        "geo_district_id", "district_name_en", "division_name_en", "address_line", "phone", "email",
-        "opened_on", "closed_on", "is_active", "is_sample", "created_at", "updated_at",
+        "id",
+        "office_code",
+        "name_en",
+        "name_bn",
+        "office_level",
+        "parent_id",
+        "parent_name_en",
+        "geo_district_id",
+        "district_name_en",
+        "division_name_en",
+        "address_line",
+        "phone",
+        "email",
+        "opened_on",
+        "closed_on",
+        "is_active",
+        "is_sample",
+        "created_at",
+        "updated_at",
     ),
     fields={
         "code": F("office_code", "text", sortable=True),
@@ -43,8 +59,16 @@ OFFICE_EDITABLE = frozenset(
     {"name_en", "name_bn", "parent_id", "geo_district_id", "address_line", "phone", "email", "opened_on"}
 )
 OFFICE_CSV_COLUMNS = (
-    "office_code", "name_en", "name_bn", "office_level", "parent_code", "district_code",
-    "address_line", "phone", "email", "opened_on",
+    "office_code",
+    "name_en",
+    "name_bn",
+    "office_level",
+    "parent_code",
+    "district_code",
+    "address_line",
+    "phone",
+    "email",
+    "opened_on",
 )
 
 _TREE: LiteralString = (
@@ -80,8 +104,16 @@ async def create_office(conn: AsyncConnection[Any], args: OfficeCreate) -> dict[
     return await _insert_office(
         conn,
         (
-            args.office_code, args.name_en, args.name_bn, args.office_level, args.parent_id,
-            args.geo_district_id, args.address_line, args.phone, args.email, args.opened_on,
+            args.office_code,
+            args.name_en,
+            args.name_bn,
+            args.office_level,
+            args.parent_id,
+            args.geo_district_id,
+            args.address_line,
+            args.phone,
+            args.email,
+            args.opened_on,
         ),
     )
 
@@ -129,8 +161,15 @@ async def _apply_office_row(conn: AsyncConnection[Any], row: CsvRow) -> None:
     await _insert_office(
         conn,
         (
-            d.get("office_code"), d.get("name_en"), d.get("name_bn"), d.get("office_level"),
-            parent_id, district_id, d.get("address_line"), d.get("phone"), d.get("email"),
+            d.get("office_code"),
+            d.get("name_en"),
+            d.get("name_bn"),
+            d.get("office_level"),
+            parent_id,
+            district_id,
+            d.get("address_line"),
+            d.get("phone"),
+            d.get("email"),
             _date_cell(row, "opened_on"),
         ),
     )

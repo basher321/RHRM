@@ -46,7 +46,8 @@ class AddressIn(_Strict):
     post_code: str | None = Field(default=None, pattern=r"^[0-9]{4}$")
     geo_thana_id: uuid.UUID | None = None
     thana_text: str | None = Field(default=None, max_length=100)
-    geo_district_id: uuid.UUID
+    # Design: one address box "(Village/Road, PO, PS, District)"; default: the home district.
+    geo_district_id: uuid.UUID | None = None
     effective_from: date | None = None  # default: joining date
 
 
@@ -75,11 +76,13 @@ class EmployeeCore(_Strict):
 
 
 class EmployeeCreate(EmployeeCore):
-    """Core fields plus the first name row and the permanent and mailing addresses."""
+    """Core fields plus the first name row, the permanent and mailing addresses and
+    optionally 'any other address' (GAP-11)."""
 
     name: NameIn
     permanent_address: AddressIn
     mailing_address: AddressIn
+    other_address: AddressIn | None = None
 
 
 class EmployeePatch(Versioned):

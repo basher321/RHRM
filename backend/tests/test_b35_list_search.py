@@ -85,8 +85,9 @@ async def test_list_search(auth_env: AuthEnv) -> None:
     await make_employee(
         auth_env, "B35-005", b, "Nasima Akter", gender="female", joining_date=date(2021, 1, 1)
     )
-    await make_employee(auth_env, "B35-006", zone_a, "Rafiq Islam", joining_date=date(2017, 2, 1),
-                        post_code="field_officer")
+    await make_employee(
+        auth_env, "B35-006", zone_a, "Rafiq Islam", joining_date=date(2017, 2, 1), post_code="field_officer"
+    )
     headers = await hr_headers(auth_env, "b35_hr", {"employee_records": ("view",)})
     client = auth_env.client
 
@@ -102,7 +103,9 @@ async def test_list_search(auth_env: AuthEnv) -> None:
     in_zone_a = await numbers({"q": "B35-*", "f.office_tree.eq": str(zone_a)})
     assert in_zone_a == ["B35-001", "B35-002", "B35-003", "B35-006"]
     assert await numbers({"q": "B35-*", "f.joining_date.between": "2016-01-01,2017-12-31"}) == [
-        "B35-002", "B35-004", "B35-006",
+        "B35-002",
+        "B35-004",
+        "B35-006",
     ]
     assert await numbers({"q": "B35-*", "f.gender.eq": "female"}) == ["B35-003", "B35-005"]
     assert await numbers({"q": "B35-*", "f.office.eq": str(b)}) == ["B35-004", "B35-005"]

@@ -96,9 +96,7 @@ class RequestContextMiddleware:
                 },
             )
             if not response_status["started"]:
-                response = render(
-                    internal_error_payload(ctx.request_id), 500, headers.get("accept")
-                )
+                response = render(internal_error_payload(ctx.request_id), 500, headers.get("accept"))
                 await response(scope, receive, send_with_request_id)
         finally:
             duration_ms = round((time.perf_counter() - started) * 1000, 2)

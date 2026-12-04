@@ -1,0 +1,8 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.employee_no %}Ref: {{ r.employee_no }}{% endif %}{% if r.joining_date %} &nbsp; Date: {{ r.joining_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>To whom it may concern</p>
+<p>This is to certify that {{ r.name_en }}{% if r.father_name_en %}, son/daughter of {{ r.father_name_en }}{% endif %}, born on {{ r.date_of_birth }}, served this Bank from {{ r.joining_date }}{% if r.separated_on %} to {{ r.separated_on }}{% endif %}. The last position held was {{ r.last_designation_name_en }} at {{ r.last_office_name_en }}.</p>
+{% if r.service_text %}<p>{{ r.service_text }}</p>{% endif %}
+<p>We wish every success.</p>
+{% endblock %}

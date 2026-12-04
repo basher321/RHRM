@@ -25,11 +25,32 @@ RESOURCE = "employee_records"
 
 # Core fields of the record that field rules apply to (field_meta covers these).
 CORE_FIELDS = (
-    "employee_no", "personal_file_no", "file_post_code", "date_of_birth", "dob_source", "dob_as_per_nid",
-    "gender", "religion_id", "blood_group", "marital_status", "marriage_date", "home_district_id",
-    "nationality", "nid_last4", "etin_last4", "email", "mobile", "emergency_mobile", "languages",
-    "joining_date", "appointed_office_id", "confirmation_date", "prl_start_date", "retirement_date",
-    "photo_document_id", "signature_document_id",
+    "employee_no",
+    "personal_file_no",
+    "file_post_code",
+    "date_of_birth",
+    "dob_source",
+    "dob_as_per_nid",
+    "gender",
+    "religion_id",
+    "blood_group",
+    "marital_status",
+    "marriage_date",
+    "home_district_id",
+    "nationality",
+    "nid_last4",
+    "etin_last4",
+    "email",
+    "mobile",
+    "emergency_mobile",
+    "languages",
+    "joining_date",
+    "appointed_office_id",
+    "confirmation_date",
+    "prl_start_date",
+    "retirement_date",
+    "photo_document_id",
+    "signature_document_id",
 )
 # Display fields that disappear together with a hidden field.
 COMPANIONS = {
@@ -38,9 +59,24 @@ COMPANIONS = {
     "appointed_office_id": ("appointed_office_name_en",),
 }
 CREATE_FIELDS = (
-    "employee_no", "file_post_code", "date_of_birth", "dob_source", "dob_as_per_nid", "gender",
-    "religion_id", "blood_group", "marital_status", "marriage_date", "home_district_id", "nationality",
-    "email", "mobile", "emergency_mobile", "languages", "joining_date", "appointed_office_id",
+    "employee_no",
+    "file_post_code",
+    "date_of_birth",
+    "dob_source",
+    "dob_as_per_nid",
+    "gender",
+    "religion_id",
+    "blood_group",
+    "marital_status",
+    "marriage_date",
+    "home_district_id",
+    "nationality",
+    "email",
+    "mobile",
+    "emergency_mobile",
+    "languages",
+    "joining_date",
+    "appointed_office_id",
     "confirmation_date",
 )
 CORE_EDITABLE = frozenset(CREATE_FIELDS) - {"employee_no", "file_post_code"}
@@ -49,16 +85,30 @@ CORE_EDITABLE = frozenset(CREATE_FIELDS) - {"employee_no", "file_post_code"}
 
 _LIST_COLUMNS = {
     # API field -> column of the list source; the 'hideable' ones follow field rules.
-    "id": "id", "employee_no": "employee_no", "personal_file_no": "personal_file_no",
-    "name_en": "name_en", "name_bn": "name_bn",
-    "current_designation_id": "current_designation_id", "designation_short_name": "designation_short_name",
-    "current_post_id": "current_post_id", "post_name_en": "post_name_en",
-    "current_office_id": "current_office_id", "office_name_en": "office_name_en",
-    "current_status_id": "current_status_id", "status_name_en": "status_name_en",
-    "current_class_id": "current_class_id", "class_name_en": "class_name_en",
-    "joining_date": "joining_date", "prl_start_date": "prl_start_date", "is_sample": "is_sample",
-    "gender": "gender", "blood_group": "blood_group", "home_district_id": "home_district_id",
-    "date_of_birth": "date_of_birth", "nid_last4": "nid_last4", "updated_at": "updated_at",
+    "id": "id",
+    "employee_no": "employee_no",
+    "personal_file_no": "personal_file_no",
+    "name_en": "name_en",
+    "name_bn": "name_bn",
+    "current_designation_id": "current_designation_id",
+    "designation_short_name": "designation_short_name",
+    "current_post_id": "current_post_id",
+    "post_name_en": "post_name_en",
+    "current_office_id": "current_office_id",
+    "office_name_en": "office_name_en",
+    "current_status_id": "current_status_id",
+    "status_name_en": "status_name_en",
+    "current_class_id": "current_class_id",
+    "class_name_en": "class_name_en",
+    "joining_date": "joining_date",
+    "prl_start_date": "prl_start_date",
+    "is_sample": "is_sample",
+    "gender": "gender",
+    "blood_group": "blood_group",
+    "home_district_id": "home_district_id",
+    "date_of_birth": "date_of_birth",
+    "nid_last4": "nid_last4",
+    "updated_at": "updated_at",
 }
 _LIST_FIELDS = {
     "office": F("current_office_id", "uuid"),
@@ -80,8 +130,12 @@ _LIST_FIELDS = {
 }
 # Filter fields governed by a core field's rule.
 _LIST_FIELD_RULE = {
-    "gender": "gender", "blood_group": "blood_group", "home_district": "home_district_id",
-    "date_of_birth": "date_of_birth", "nid_last4": "nid_last4", "joining_date": "joining_date",
+    "gender": "gender",
+    "blood_group": "blood_group",
+    "home_district": "home_district_id",
+    "date_of_birth": "date_of_birth",
+    "nid_last4": "nid_last4",
+    "joining_date": "joining_date",
     "prl_start_date": "prl_start_date",
 }
 # v_employee_list (security_invoker) joined to the core row for the extra filters;
@@ -102,8 +156,19 @@ OFFICE_TREE_PARAM = "f.office_tree.eq"
 def _list_spec(rules: FieldRules) -> ListSpec:
     """The list for this user: fields hidden by their field rules are neither returned,
     searched nor filterable (so a search cannot reveal them)."""
-    hidden_columns = {c for c in ("gender", "blood_group", "home_district_id", "date_of_birth", "nid_last4",
-                                  "joining_date", "prl_start_date") if rules.hidden(c)}
+    hidden_columns = {
+        c
+        for c in (
+            "gender",
+            "blood_group",
+            "home_district_id",
+            "date_of_birth",
+            "nid_last4",
+            "joining_date",
+            "prl_start_date",
+        )
+        if rules.hidden(c)
+    }
     fields = {
         name: spec
         for name, spec in _LIST_FIELDS.items()
@@ -230,6 +295,32 @@ _INSERT_ADDRESS: LiteralString = (
 )
 
 
+async def fill_defaults(conn: AsyncConnection[Any], body: EmployeeCreate) -> EmployeeCreate:
+    """Values the design's Employee Register form does not ask for: the Employee ID is
+    assigned on save (sequence 'employee_no'), the file post code is the parameter
+    'default_file_post_code', the date of birth is as per SSC, and an address without a
+    district is in the home district."""
+    update: dict[str, Any] = {}
+    if body.employee_no is None:
+        update["employee_no"] = await fetch_val(conn, "SELECT hr.next_number('employee_no')")
+    if body.file_post_code is None:
+        update["file_post_code"] = await fetch_val(conn, "SELECT hr.param('default_file_post_code')")
+    if body.dob_source is None:
+        update["dob_source"] = "ssc"
+    for kind in ("permanent_address", "mailing_address", "other_address"):
+        address = getattr(body, kind)
+        if address is not None and address.geo_district_id is None:
+            if body.home_district_id is None:
+                raise AppError(
+                    422,
+                    "invalid_input",
+                    "Choose the Home District: it is the district of the addresses.",
+                    {"fields": ["home_district_id"]},
+                )
+            update[kind] = address.model_copy(update={"geo_district_id": body.home_district_id})
+    return body.model_copy(update=update) if update else body
+
+
 async def create(conn: AsyncConnection[Any], body: EmployeeCreate) -> dict[str, Any]:
     """Core row, first name row, permanent and mailing addresses: one transaction (the
     request's). Field rules are checked by the caller (check_create)."""
@@ -249,13 +340,29 @@ async def create(conn: AsyncConnection[Any], body: EmployeeCreate) -> dict[str, 
     await conn.execute(
         _INSERT_NAME,
         (
-            employee_id, n.name_en, n.name_bn, n.first_name_en, n.middle_name_en, n.last_name_en,
-            n.father_name_en, n.father_name_bn, n.mother_name_en, n.mother_name_bn, n.spouse_name_en,
-            n.spouse_name_bn, n.effective_from or body.date_of_birth,
+            employee_id,
+            n.name_en,
+            n.name_bn,
+            n.first_name_en,
+            n.middle_name_en,
+            n.last_name_en,
+            n.father_name_en,
+            n.father_name_bn,
+            n.mother_name_en,
+            n.mother_name_bn,
+            n.spouse_name_en,
+            n.spouse_name_bn,
+            n.effective_from or body.date_of_birth,
         ),
     )
-    for kind, address in (("permanent", body.permanent_address), ("mailing", body.mailing_address)):
-        await _insert_address(conn, employee_id, kind, address, address.effective_from or body.joining_date)
+    for kind, address in (
+        ("permanent", body.permanent_address),
+        ("mailing", body.mailing_address),
+        ("other", body.other_address),
+    ):
+        if address is not None:
+            start = address.effective_from or body.joining_date
+            await _insert_address(conn, employee_id, kind, address, start)
     return await record(conn, employee_id)
 
 
@@ -265,8 +372,16 @@ async def _insert_address(
     await conn.execute(
         _INSERT_ADDRESS,
         (
-            employee_id, kind, a.line_en, a.line_bn, a.post_office, a.post_code, a.geo_thana_id,
-            a.thana_text, a.geo_district_id, effective_from,
+            employee_id,
+            kind,
+            a.line_en,
+            a.line_bn,
+            a.post_office,
+            a.post_code,
+            a.geo_thana_id,
+            a.thana_text,
+            a.geo_district_id,
+            effective_from,
         ),
     )
 
@@ -310,9 +425,7 @@ async def change_address(
 
 # Histories (plain arrays; newest first for names / addresses, date order for the rest) ----
 
-_NAMES: LiteralString = (
-    "SELECT * FROM hr.employee_names WHERE employee_id = %s ORDER BY effective_from DESC"
-)
+_NAMES: LiteralString = "SELECT * FROM hr.employee_names WHERE employee_id = %s ORDER BY effective_from DESC"
 _ADDRESSES: LiteralString = (
     "SELECT a.*, d.name_en AS district_name_en, t.name_en AS thana_name_en"
     " FROM hr.employee_addresses a JOIN hr.geo_districts d ON d.id = a.geo_district_id"

@@ -1,0 +1,9 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.run_no %}Ref: {{ r.run_no }}{% endif %}{% if r.pay_date %} &nbsp; Date: {{ r.pay_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Payslip for {{ r.period_key }}</p>
+<p>{{ r.employee_name_en }} (ID {{ r.employee_no }}) &middot; {{ r.designation_name_en }} &middot; {{ r.office_name_en }}{% if raw.bank_last4 %} &middot; A/C ****{{ raw.bank_last4 }}{% endif %}</p>
+{% if raw.held %}<p>Held: {{ r.hold_reason }}</p>{% endif %}
+<table><tr><th>Component</th><th>Type</th><th>Amount (Tk)</th></tr>{% for l in lines %}<tr><td>{{ l.name_en }}</td><td>{{ 'Earning' if l.kind == 'earning' else 'Deduction' }}</td><td class="n">{{ l.amount }}</td></tr>{% endfor %}
+<tr><th colspan="2">Gross pay</th><th class="n">{{ r.gross_poisha }}</th></tr><tr><th colspan="2">Deductions</th><th class="n">{{ r.deductions_poisha }}</th></tr><tr><th colspan="2">Net pay</th><th class="n">{{ r.net_poisha }}</th></tr></table>
+{% endblock %}

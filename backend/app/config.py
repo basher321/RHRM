@@ -59,6 +59,27 @@ class Settings(BaseSettings):
     file_store_dir: Path | None = None
     # hr.documents allows at most 10 MB (10,485,760 bytes); a smaller limit may be set.
     max_upload_bytes: int = Field(default=10_485_760, ge=1, le=10_485_760)
+    # Report files (spec 41): background workers, and e-mail of report files. Without
+    # RAKUB_SMTP_HOST, e-mail requests answer 503 'email_not_configured'.
+    report_workers: int = Field(default=4, ge=1, le=16)
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_from: str = "hrms@rakub.org.bd"
+    smtp_use_tls: bool = True
+    # Rotating log files (spec 42): when set, JSON log lines also go to
+    # <log_dir>/rakub.log, rotated at midnight and kept for log_keep_days files.
+    log_dir: Path | None = None
+    log_keep_days: int = Field(default=30, ge=1, le=3650)
+    # Single sign-on (spec 42 E), off by default. iis_windows: IIS forwards the Windows
+    # user in X-Remote-User together with X-SSO-Proxy-Secret = sso_proxy_secret.
+    # ldap: users with auth_source sso / both sign in with their domain password (LDAPS).
+    sso_mode: Literal["off", "iis_windows", "ldap"] = "off"
+    sso_proxy_secret: SecretStr | None = None
+    ldap_url: str | None = None  # e.g. ldaps://dc1.rakub.local:636
+    ldap_domain: str | None = None  # NetBIOS domain, e.g. RAKUB
+    ldap_timeout_seconds: int = Field(default=10, ge=1, le=60)
 
     @field_validator("enc_key", mode="before")
     @classmethod
@@ -83,6 +104,18 @@ class Settings(BaseSettings):
             raise ValueError(f"RAKUB_ENC_KEY must be at least {MIN_ENC_KEY_LENGTH} characters")
         if len(self.session_secret.get_secret_value()) < MIN_SESSION_SECRET_LENGTH:
             raise ValueError(f"RAKUB_SESSION_SECRET must be at least {MIN_SESSION_SECRET_LENGTH} characters")
+        if self.sso_mode == "iis_windows":
+            secret = self.sso_proxy_secret.get_secret_value() if self.sso_proxy_secret else ""
+            if len(secret) < MIN_SESSION_SECRET_LENGTH:
+                raise ValueError(
+                    f"RAKUB_SSO_PROXY_SECRET of at least {MIN_SESSION_SECRET_LENGTH} characters is required"
+                    " when RAKUB_SSO_MODE is iis_windows"
+                )
+        if self.sso_mode == "ldap":
+            if not self.ldap_url or not self.ldap_url.lower().startswith("ldaps://"):
+                raise ValueError("RAKUB_LDAP_URL (ldaps://...) is required when RAKUB_SSO_MODE is ldap")
+            if not self.ldap_domain:
+                raise ValueError("RAKUB_LDAP_DOMAIN is required when RAKUB_SSO_MODE is ldap")
         if self.require_https is None:
             self.require_https = self.env == "production"
         if self.cookie_secure is None:
@@ -111,5 +144,36 @@ def load_settings(**overrides: object) -> Settings:
     """Builds the settings; raises SettingsError with a clear, value-free message."""
     try:
         return Settings(**overrides)  # type: ignore[arg-type]
+    except ValidationError as exc:
+        raise SettingsError(_describe(exc)) from None
+
+
+class OpsSettings(BaseSettings):
+    """Settings of the backup tool and the owner-only health job (spec 42 C). Read from the
+    environment and .env only - never from the database, so they work when the database
+    is unhealthy. RAKUB_BACKUP_DB_DSN names rakub_owner without a password: the password
+    comes from pgpass.conf and is never stored in .env."""
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX,
+        env_file=ENV_FILES,
+        env_file_encoding="utf-8",
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
+
+    backup_dir: Path | None = None
+    backup_db_dsn: SecretStr | None = None
+    pg_bin: Path | None = None
+    file_store_dir: Path | None = None
+    backup_keep_daily: int = Field(default=14, ge=1)
+    backup_keep_weekly: int = Field(default=8, ge=1)
+    backup_keep_monthly: int = Field(default=12, ge=1)
+    backup_keep_manual: int = Field(default=10, ge=1)
+
+
+def load_ops_settings(**overrides: object) -> OpsSettings:
+    try:
+        return OpsSettings(**overrides)  # type: ignore[arg-type]
     except ValidationError as exc:
         raise SettingsError(_describe(exc)) from None

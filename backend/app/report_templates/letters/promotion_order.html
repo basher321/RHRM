@@ -1,0 +1,6 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.order_date %} &nbsp; Date: {{ r.order_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Office order</p>
+<p>{{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.from_designation_name_en }}, is promoted to {{ r.to_designation_name_en }} with effect from {{ r.promotion_effective_date }} and posted at {{ r.to_office_name_en }}{% if r.to_post_name_en %} as {{ r.to_post_name_en }}{% endif %}.</p>
+{% endblock %}

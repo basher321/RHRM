@@ -75,8 +75,13 @@ async def create_menu(conn: AsyncConnection[Any], args: MenuCreate) -> dict[str,
         conn,
         _INSERT_MENU,
         (
-            args.menu_code, args.parent_id, args.label_en, args.label_bn, args.route,
-            args.resource_id, args.sort_order,
+            args.menu_code,
+            args.parent_id,
+            args.label_en,
+            args.label_bn,
+            args.route,
+            args.resource_id,
+            args.sort_order,
         ),
     )
     assert row is not None  # noqa: S101

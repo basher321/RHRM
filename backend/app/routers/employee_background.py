@@ -29,12 +29,16 @@ def _routes_for(kind: background.Kind) -> None:
         return await background.list_rows(auth.conn, kind, employee_id)
 
     async def add_row(
-        employee_id: uuid.UUID, body: create_model, auth: Edit  # type: ignore[valid-type]
+        employee_id: uuid.UUID,
+        body: create_model,
+        auth: Edit,  # type: ignore[valid-type]
     ) -> dict[str, Any]:
         return await background.add_row(auth.conn, kind, employee_id, body)
 
     async def update_row(
-        row_id: uuid.UUID, body: patch_model, auth: Edit  # type: ignore[valid-type]
+        row_id: uuid.UUID,
+        body: patch_model,
+        auth: Edit,  # type: ignore[valid-type]
     ) -> dict[str, Any]:
         return await background.update_row(auth.conn, kind, row_id, body.version, changes_of(body))
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+{{ font_css | safe }}
+@page { size: A4 {{ 'landscape' if landscape else 'portrait' }}; }
+* { box-sizing: border-box; }
+body { font-family: "Noto Sans Bengali", Arial, sans-serif; font-size: 10.5pt; color: #111; margin: 0; }
+.lh { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #1b5e20; padding-bottom: 6px; margin-bottom: 8px; }
+.lh img { height: 54px; }
+.lh .n1 { font-size: 15pt; font-weight: 700; }
+.lh .n2 { font-size: 12.5pt; }
+.lh .n3 { font-size: 9.5pt; color: #444; }
+h1 { font-size: 13pt; margin: 6px 0 2px; }
+.params { color: #444; font-size: 9pt; margin-bottom: 8px; }
+.stamp { color: #555; font-size: 8.5pt; margin: 4px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+th, td { border: 1px solid #999; padding: 3px 5px; vertical-align: top; }
+th { background: #e8efe8; text-align: left; }
+td.n { text-align: right; white-space: nowrap; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+.letter p { margin: 0 0 8px; line-height: 1.5; }
+.sign { display: flex; justify-content: space-between; margin-top: 48px; }
+.sign > div { min-width: 170px; max-width: 230px; text-align: center; }
+.sign .img { height: 52px; display: flex; align-items: flex-end; justify-content: center; }
+.sign .img img { max-height: 50px; max-width: 160px; }
+.sign .line { border-top: 1px solid #333; padding-top: 4px; }
+.sign .who { font-size: 9pt; color: #444; }
+.seals { display: flex; justify-content: flex-end; gap: 14px; margin-top: 10px; }
+.seals figure { margin: 0; text-align: center; font-size: 8pt; color: #444; }
+.seals img { max-height: 86px; max-width: 130px; }
+.wm { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: -1; }
+.wm img { width: 55%; opacity: 0.06; }
+</style>
+</head>
+<body>
+{% if letterhead.watermark and logo_data %}<div class="wm" aria-hidden="true"><img src="{{ logo_data }}" alt=""></div>{% endif %}
+{% if show_stamp %}<div class="stamp">{{ stamp_text }}</div>{% endif %}
+<div class="lh">
+  {% if logo_data %}<img src="{{ logo_data }}" alt="">{% endif %}
+  <div>
+    <div class="n1">{{ letterhead.name_en }}</div>
+    {% if letterhead.name_bn %}<div class="n2">{{ letterhead.name_bn }}</div>{% endif %}
+    {% for line in letterhead.lines %}<div class="n3">{{ line }}</div>{% endfor %}
+  </div>
+</div>
+<h1>{{ title }}</h1>
+{% if param_text %}<div class="params">{{ param_text }}</div>{% endif %}
+{% block content %}{% endblock %}
+{% set seal_list = letterhead.seals_for(seal_category) %}
+{% if seal_list %}<div class="seals">{% for s in seal_list %}{% if images.get(s.storage_key) %}<figure><img src="{{ images.get(s.storage_key) }}" alt=""><figcaption>{{ s.name }}</figcaption></figure>{% endif %}{% endfor %}</div>{% endif %}
+{% if show_stamp %}<div class="stamp">{{ stamp_text }}</div>{% endif %}
+</body>
+</html>

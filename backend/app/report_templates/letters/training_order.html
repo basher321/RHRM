@@ -1,0 +1,7 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.order_date %} &nbsp; Date: {{ r.order_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Office order: training</p>
+<p>The following employees are nominated for {{ r.course_title_en }} (batch {{ r.batch_code }}) at {{ r.institute_name_en }}{% if r.venue %}, {{ r.venue }}{% endif %}, from {{ r.start_date }} to {{ r.end_date }}.</p>
+<table><tr><th>Sl.</th><th>ID</th><th>Name</th><th>Designation</th><th>Office</th></tr>{% for n in raw.nominees %}<tr><td class="n">{{ loop.index }}</td><td>{{ n.employee_no }}</td><td>{{ n.name_en }}</td><td>{{ n.designation }}</td><td>{{ n.office }}</td></tr>{% endfor %}</table>
+{% endblock %}

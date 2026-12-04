@@ -43,9 +43,12 @@ async def test_upload_ok(auth_env: AuthEnv) -> None:
     await as_user(auth_env.conn, auth_env.superadmin_id)
     key = await fetch_val(auth_env.conn, "SELECT storage_key FROM hr.documents WHERE id = %s", (doc["id"],))
     assert key == f"{doc['sha256'][:2]}/{doc['sha256'][2:4]}/{doc['sha256']}"
-    assert await fetch_val(
-        auth_env.conn, "SELECT count(*) FROM hr.documents WHERE sha256 = %s", (doc["sha256"],)
-    ) == 1
+    assert (
+        await fetch_val(
+            auth_env.conn, "SELECT count(*) FROM hr.documents WHERE sha256 = %s", (doc["sha256"],)
+        )
+        == 1
+    )
     assert (root / key).read_bytes() == PDF
     assert not list(root.glob(".upload-*"))  # no temporary file left behind
 

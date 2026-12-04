@@ -283,9 +283,7 @@ async def run_list(
         values.extend(keyword[1])
 
     select_list: sql.Composable = (
-        sql.SQL(", ").join(sql.Identifier("t", c) for c in spec.columns)
-        if spec.columns
-        else sql.SQL("t.*")
+        sql.SQL(", ").join(sql.Identifier("t", c) for c in spec.columns) if spec.columns else sql.SQL("t.*")
     )
     query = sql.SQL(
         "SELECT {select}, count(*) OVER () AS _total FROM {source} AS t{where} ORDER BY {order}"

@@ -1,0 +1,6 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.despatch_no %}Ref: {{ r.despatch_no }}{% endif %}{% if r.despatch_date %} &nbsp; Date: {{ r.despatch_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Sanction of post-retirement leave (PRL)</p>
+<p>{{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.designation_name_en }}, {{ r.office_name_en }}, born on {{ r.date_of_birth }} and joined on {{ r.joining_date }}, is granted PRL from {{ r.prl_from }} to {{ r.prl_to }}.</p>
+{% endblock %}

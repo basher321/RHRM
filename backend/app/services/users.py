@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.approvals import handler
 from app.db import fetch_one, fetch_val
+from app.errors import AppError
 from app.listing import F, ListSpec, subquery, table
 from app.schemas.common import UpdateArgs
 from app.schemas.users import EndRoleArgs, RoleAssignArgs, UserCreate
@@ -33,7 +34,10 @@ USERS = ListSpec(
     text_columns=("username", "display_name", "email"),
     default_sort="username",
 )
-USER_EDITABLE = frozenset({"display_name", "email", "home_office_id", "employee_id", "status"})
+USER_EDITABLE = frozenset(
+    {"display_name", "email", "home_office_id", "employee_id", "status", "auth_source", "sso_subject"}
+)
+LOCAL_ONLY_USERS = frozenset({"superadmin"})
 
 USER_ROLES = ListSpec(
     source=subquery(
@@ -57,6 +61,7 @@ USER_ROLES = ListSpec(
 )
 
 _GET_USER: LiteralString = "SELECT * FROM hr.v_users_with_roles WHERE id = %s"
+_SIGN_IN: LiteralString = "SELECT auth_source, sso_subject FROM hr.app_users WHERE id = %s"
 _HOME_OFFICE: LiteralString = "SELECT home_office_id FROM hr.app_users WHERE id = %s"
 _MIN_LENGTH: LiteralString = "SELECT hr.param('password_min_length')::int"
 _INSERT_USER: LiteralString = (
@@ -72,7 +77,11 @@ _INSERT_USER_ROLE: LiteralString = (
 
 
 async def get_user(conn: AsyncConnection[Any], user_id: Any) -> dict[str, Any]:
-    return await one_or_404(conn, _GET_USER, (user_id,), "user")
+    user = await one_or_404(conn, _GET_USER, (user_id,), "user")
+    # Single sign-on (spec 42 E): how the user signs in.
+    sign_in = await fetch_one(conn, _SIGN_IN, (user_id,))
+    user.update(sign_in or {"auth_source": "local", "sso_subject": None})
+    return user
 
 
 async def home_office(conn: AsyncConnection[Any], user_id: Any) -> Any:
@@ -100,6 +109,10 @@ async def create_user(conn: AsyncConnection[Any], args: UserCreate) -> dict[str,
 
 @handler("users.update", UpdateArgs)
 async def update_user(conn: AsyncConnection[Any], args: UpdateArgs) -> dict[str, Any]:
+    if args.changes.get("auth_source", "local") != "local":
+        username = await fetch_val(conn, "SELECT username FROM hr.app_users WHERE id = %s", (args.id,))
+        if username in LOCAL_ONLY_USERS:
+            raise AppError(422, "local_sign_in_only", "The superadmin account always signs in locally.")
     await apply_update(conn, ("hr", "app_users"), args.id, args.version, args.changes, USER_EDITABLE)
     if args.changes.get("status") == "disabled":
         await conn.execute(_END_SESSIONS, (args.id,))

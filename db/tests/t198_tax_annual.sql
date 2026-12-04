@@ -8,9 +8,9 @@
 -- and INCOME_TAX is in officers_all (added if the seed has not put it there).
 -- July 2050 run (months_left 12, current taxable 5441000):
 --   taxable_salary 65292000; exemption half_up(65292000 x 3333 / 10000) = 21761824
---   (below the cap); taxable_income 43530176; gross_tax half_up(13530176000 / 10000)
---   = 1353018; rebate least(1305905, 1500000, 100000000) = 1305905 (income-based);
---   1353018 - 1305905 = 47113, raised to the city_corp minimum 500000;
+--   (below the cap); taxable_income 43530176; gross_tax by the slabs half_up(8530176 x 500 / 10000)
+--   = 426509; rebate least(1305905, 1500000, 100000000) = 1305905 (income-based);
+--   426509 - 1305905 is below 0 -> 0, raised to the city_corp minimum 500000;
 --   monthly_tds = ceil(500000 / 1200) x 100 = 41700 = the run's INCOME_TAX line.
 -- Direct calls on 2050-07-31, before the July run is finalised:
 --   current 20000000: taxable_salary 240000000, exemption capped 45000000,
@@ -160,9 +160,9 @@ BEGIN
     RAISE EXCEPTION 't198_tax_annual failed: no tax computation saved for the July run';
   END IF;
   IF v_c.months_left <> 12 OR v_c.taxable_salary_poisha <> 65292000 OR v_c.exemption_poisha <> 21761824
-     OR v_c.taxable_income_poisha <> 43530176 OR v_c.gross_tax_poisha <> 1353018 OR v_c.rebate_poisha <> 1305905
+     OR v_c.taxable_income_poisha <> 43530176 OR v_c.gross_tax_poisha <> 426509 OR v_c.rebate_poisha <> 1305905
      OR v_c.net_tax_poisha <> 500000 OR v_c.deducted_to_date_poisha <> 0 OR v_c.monthly_tds_poisha <> 41700 THEN
-    RAISE EXCEPTION 't198_tax_annual failed: July computation months % salary % exemption % taxable % gross % rebate % net % deducted % tds %, expected 12 65292000 21761824 43530176 1353018 1305905 500000 0 41700',
+    RAISE EXCEPTION 't198_tax_annual failed: July computation months % salary % exemption % taxable % gross % rebate % net % deducted % tds %, expected 12 65292000 21761824 43530176 426509 1305905 500000 0 41700',
       v_c.months_left, v_c.taxable_salary_poisha, v_c.exemption_poisha, v_c.taxable_income_poisha,
       v_c.gross_tax_poisha, v_c.rebate_poisha, v_c.net_tax_poisha, v_c.deducted_to_date_poisha, v_c.monthly_tds_poisha;
   END IF;

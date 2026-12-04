@@ -111,6 +111,7 @@ async def get_employee(employee_id: EmployeeId, auth: View) -> dict[str, Any]:
 async def create_employee(body: EmployeeCreate, auth: Create) -> dict[str, Any]:
     """Core fields, the first name row and the permanent and mailing addresses in one
     transaction. Postings, status and class come from service events (step 34)."""
+    body = await employees.fill_defaults(auth.conn, body)
     employees.check_create(await load_rules(auth.conn, employees.RESOURCE), body)
     return await employees.create(auth.conn, body)
 

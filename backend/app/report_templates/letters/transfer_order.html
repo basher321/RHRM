@@ -1,0 +1,8 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.order_date %} &nbsp; Date: {{ r.order_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Office order</p>
+<p>{{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.from_designation_name_en }}, {{ r.from_office_name_en }}, is transferred to {{ r.to_office_name_en }} as {{ r.to_designation_name_en }}{% if r.to_post_name_en %} ({{ r.to_post_name_en }}){% endif %}.</p>
+{% if r.reason %}<p>Reason: {{ r.reason }}</p>{% endif %}
+<p>This order takes effect at once.</p>
+{% endblock %}

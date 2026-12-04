@@ -1,0 +1,7 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.employee_no %}Ref: {{ r.employee_no }}{% endif %}{% if r.fiscal_year_label %} &nbsp; Date: {{ r.fiscal_year_label }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Certificate of tax deducted at source, {{ r.fiscal_year_label }}</p>
+<p>This is to certify that tax was deducted from the salary of {{ r.name_en }} (ID {{ r.employee_no }}), {{ r.designation }}, {{ r.office_name }}{% if raw.etin_last4 %}, E-TIN ending {{ raw.etin_last4 }}{% endif %}:</p>
+<table><tr><td>Total taxable salary</td><td class="n">{{ r.total_taxable_poisha }}</td></tr><tr><th>Total tax deducted (Tk)</th><th class="n">{{ r.total_tax_deducted_poisha }}</th></tr></table>
+{% endblock %}

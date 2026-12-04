@@ -55,11 +55,14 @@ async def test_nid(auth_env: AuthEnv, log_lines: list[str]) -> None:
     assert no_set.status_code == 403
 
     await as_user(auth_env.conn, auth_env.superadmin_id)
-    assert await fetch_val(
-        auth_env.conn,
-        "SELECT count(*) FROM hr.sensitive_reveals WHERE employee_id = %s AND field_name = 'nid_enc'",
-        (employee,),
-    ) == 1
+    assert (
+        await fetch_val(
+            auth_env.conn,
+            "SELECT count(*) FROM hr.sensitive_reveals WHERE employee_id = %s AND field_name = 'nid_enc'",
+            (employee,),
+        )
+        == 1
+    )
 
     assert log_lines, "the request log should have captured lines"
     for line in log_lines:

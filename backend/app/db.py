@@ -91,6 +91,13 @@ class Database:
             yield conn
 
     @asynccontextmanager
+    async def connection(self) -> AsyncIterator[AsyncConnection[Any]]:
+        """A pooled connection for work outside a request (spec 42: a job started from the
+        API runs its own transactions on it after the response)."""
+        async with self._connection() as conn:
+            yield conn
+
+    @asynccontextmanager
     async def transaction(
         self, ctx: RequestContext, need_enc_key: bool = False
     ) -> AsyncIterator[AsyncConnection[Any]]:
@@ -158,6 +165,16 @@ async def execute(conn: AsyncConnection[Any], query: LiteralString, params: Para
     async with conn.cursor() as cur:
         await cur.execute(query, params)
         return cur.rowcount
+
+
+LONG_STATEMENT_MAX_MS = 300_000
+
+
+async def long_statement(conn: AsyncConnection[Any], timeout_ms: int = LONG_STATEMENT_MAX_MS) -> None:
+    """Raises the statement timeout for the rest of this transaction only (spec 39: long
+    payroll operations); capped at 300 000 ms. Other requests keep the normal timeout."""
+    ms = max(1, min(int(timeout_ms), LONG_STATEMENT_MAX_MS))
+    await conn.execute("SELECT set_config('statement_timeout', %s, true)", (str(ms),))
 
 
 def get_db(request: Request) -> Database:

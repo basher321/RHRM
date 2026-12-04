@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.approvals import respond, run_or_request
-from app.importing import read_csv, rows_to_args
+from app.importing import read_table, rows_to_args
 from app.listing import run_list
 from app.schemas.common import ImportArgs, UpdateArgs, changes_of
 from app.schemas.org import (
@@ -51,9 +51,9 @@ async def office_tree(auth: OrgView, include_closed: bool = False) -> list[dict[
 
 @router.post("/admin/offices/import", response_model=None)
 async def import_offices(auth: OrgCreate, file: UploadFile, commit: bool = False) -> JSONResponse:
-    """CSV: office_code, name_en, name_bn, office_level, parent_code, district_code,
+    """CSV or Excel: office_code, name_en, name_bn, office_level, parent_code, district_code,
     address_line, phone, email, opened_on. commit=false (default) is a dry run."""
-    rows = await read_csv(file, org.OFFICE_CSV_COLUMNS)
+    rows = await read_table(file, org.OFFICE_CSV_COLUMNS)
     if not commit:
         return respond(await org.import_offices(auth.conn, rows, commit=False))
     return await run_or_request(
@@ -114,9 +114,7 @@ async def create_department(body: DepartmentCreate, auth: OrgCreate) -> JSONResp
 
 
 @router.patch("/admin/departments/{department_id}", response_model=None)
-async def update_department(
-    department_id: uuid.UUID, body: DepartmentPatch, auth: OrgEdit
-) -> JSONResponse:
+async def update_department(department_id: uuid.UUID, body: DepartmentPatch, auth: OrgEdit) -> JSONResponse:
     changes = changes_of(body)
     check_fields(changes, org.DEPARTMENT_EDITABLE)
     args = UpdateArgs(id=department_id, version=body.version, changes=changes)
@@ -152,8 +150,8 @@ async def list_thanas(
 
 @router.post("/admin/geo/thanas/import", response_model=None)
 async def import_thanas(auth: MastersEdit, file: UploadFile, commit: bool = False) -> JSONResponse:
-    """CSV: district_code, name_en, name_bn, code. commit=false (default) is a dry run."""
-    rows = await read_csv(file, org.THANA_CSV_COLUMNS)
+    """CSV or Excel: district_code, name_en, name_bn, code. commit=false (default) is a dry run."""
+    rows = await read_table(file, org.THANA_CSV_COLUMNS)
     if not commit:
         return respond(await org.import_thanas(auth.conn, rows, commit=False))
     return await run_or_request(

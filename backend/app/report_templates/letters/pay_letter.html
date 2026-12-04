@@ -1,0 +1,6 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.order_date %} &nbsp; Date: {{ r.order_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>{% if raw.letter_type == 'NP' %}Pay fixation on the national pay scale{% elif raw.letter_type == 'IN' %}Annual increment{% elif raw.letter_type == 'PR' %}Pay fixation on promotion{% else %}Pay fixation{% endif %}</p>
+<p>The basic pay of {{ r.name_en }} (ID {{ r.employee_no }}), {{ r.designation_name_en }}, {{ r.office_name_en }}, is fixed at Tk {{ r.basic_poisha }} (grade {{ r.grade_no }}, step {{ r.step_no }}) with effect from {{ r.effective_from }}{% if raw.previous_basic_poisha %}, from Tk {{ r.previous_basic_poisha }}{% endif %}.</p>
+{% endblock %}

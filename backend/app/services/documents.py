@@ -19,8 +19,18 @@ from app.services.employees import ensure_visible
 from app.updating import apply_update, with_version
 
 PUBLIC_COLUMNS = (
-    "id", "employee_id", "doc_kind", "title", "file_name", "mime_type", "size_bytes", "sha256",
-    "uploaded_by", "is_active", "created_at", "updated_at",
+    "id",
+    "employee_id",
+    "doc_kind",
+    "title",
+    "file_name",
+    "mime_type",
+    "size_bytes",
+    "sha256",
+    "uploaded_by",
+    "is_active",
+    "created_at",
+    "updated_at",
 )
 DOCUMENTS = ListSpec(
     source=table("hr", "documents"),
@@ -83,8 +93,14 @@ async def upload(
         conn,
         _INSERT,
         (
-            employee_id, doc_kind, title, files.sanitise_filename(file.filename, stored.mime_type),
-            stored.mime_type, stored.size_bytes, stored.sha256, stored.storage_key,
+            employee_id,
+            doc_kind,
+            title,
+            files.sanitise_filename(file.filename, stored.mime_type),
+            stored.mime_type,
+            stored.size_bytes,
+            stored.sha256,
+            stored.storage_key,
         ),
     )
     assert row is not None  # noqa: S101 - INSERT ... RETURNING

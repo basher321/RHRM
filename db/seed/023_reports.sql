@@ -308,7 +308,7 @@ SELECT d.id, c.column_name, c.label_en, c.data_type
     ('acr_status', 'band_code',             'Band',                  'text'),
     -- audit observations (step 17 view)
     ('audit_observations', 'audit_no',                      'Audit No.',                  'text'),
-    ('audit_observations', 'office_name_en',                'Branch/Office',              'text'),
+    ('audit_observations', 'office_name',                   'Branch/Office',              'text'),
     ('audit_observations', 'period_from',                   'Period from',                'date'),
     ('audit_observations', 'period_to',                     'Period to',                  'date'),
     ('audit_observations', 'para_no',                       'Para No.',                   'text'),

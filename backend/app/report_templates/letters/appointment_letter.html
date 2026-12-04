@@ -1,0 +1,7 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.order_date %} &nbsp; Date: {{ r.order_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>To: {{ r.candidate_name_en }}{% if r.father_name_en %}, son/daughter of {{ r.father_name_en }}{% endif %}<br>{{ r.address_text }}</p>
+<p>Subject: Appointment as {{ r.designation_name_en }}.</p>
+<p>You are appointed as {{ r.designation_name_en }}{% if r.post_name_en %} ({{ r.post_name_en }}){% endif %} at {{ r.office_name_en }} on the terms and conditions of the Bank. Please join on or before {{ r.join_by_date }}.</p>
+{% endblock %}

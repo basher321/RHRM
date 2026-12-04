@@ -121,8 +121,15 @@ async def add_value(conn: AsyncConnection[Any], args: ParamValueArgs) -> dict[st
         conn,
         _INSERT,
         (
-            args.param_key, definition["category"], definition["value_type"], value, args.effective_from,
-            definition["description_en"], definition["description_bn"], True, args.office_id,
+            args.param_key,
+            definition["category"],
+            definition["value_type"],
+            value,
+            args.effective_from,
+            definition["description_en"],
+            definition["description_bn"],
+            True,
+            args.office_id,
         ),
     )
     assert row is not None  # noqa: S101

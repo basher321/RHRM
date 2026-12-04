@@ -36,9 +36,7 @@ async def test_me_for_self_service(auth_env: AuthEnv) -> None:
     assert not menu & {"payroll", "administration", "reports"}
 
     # Nothing secret is in the answer.
-    assert "password" not in response.text.replace("must_change_password", "").replace(
-        "password_expired", ""
-    )
+    assert "password" not in response.text.replace("must_change_password", "").replace("password_expired", "")
 
 
 async def test_me_for_superadmin_lists_all_resources(auth_env: AuthEnv) -> None:

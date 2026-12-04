@@ -1,9 +1,9 @@
 """Menu builder, personal shortcuts and field help (spec 32 D).
 
-  /api/v1/admin/menus        masters 'view' / 'edit' (admin menu builder)
-  /api/v1/me/shortcuts       any signed-in user, own list only
-  /api/v1/field-help         any signed-in user
-  /api/v1/admin/field-help   masters 'edit'
+/api/v1/admin/menus        masters 'view' / 'edit' (admin menu builder)
+/api/v1/me/shortcuts       any signed-in user, own list only
+/api/v1/field-help         any signed-in user
+/api/v1/admin/field-help   masters 'edit'
 """
 
 import uuid

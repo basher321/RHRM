@@ -1,0 +1,8 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.show_cause_no %}Ref: {{ r.show_cause_no }}{% endif %}{% if r.issue_date %} &nbsp; Date: {{ r.issue_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>To: {{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.office_name_en }}</p>
+<p>Subject: Show cause - {{ r.subject }}</p>
+<p>{{ r.details }}</p>
+<p>You are asked to show cause in writing by {{ r.reply_due_date }} why action should not be taken against you.</p>
+{% endblock %}

@@ -37,28 +37,68 @@ class Master:
 _NAMES: dict[str, Kind] = {"name_en": "text", "name_bn": "text", "sort_order": "int"}
 
 MASTERS: dict[str, Master] = {
-    "designations": Master("designations", "desig_code", {
-        **_NAMES, "short_name": "text", "staff_category": "text", "cadre": "text",
-        "default_grade_no": "int", "rank_order": "int", "grade_confirmed": "bool",
-    }),
-    "posts": Master("posts", "post_code", {
-        **_NAMES, "allowed_office_levels": "text_array", "is_head_of_office": "bool",
-    }),
+    "designations": Master(
+        "designations",
+        "desig_code",
+        {
+            **_NAMES,
+            "short_name": "text",
+            "staff_category": "text",
+            "cadre": "text",
+            "default_grade_no": "int",
+            "rank_order": "int",
+            "grade_confirmed": "bool",
+        },
+    ),
+    "posts": Master(
+        "posts",
+        "post_code",
+        {
+            **_NAMES,
+            "allowed_office_levels": "text_array",
+            "is_head_of_office": "bool",
+        },
+    ),
     "employee_classes": Master("employee_classes", "class_code", {**_NAMES, "is_regular": "bool"}),
-    "employment_statuses": Master("employment_statuses", "status_code", {
-        **_NAMES, "status_kind": "text", "draws_salary": "bool",
-    }),
+    "employment_statuses": Master(
+        "employment_statuses",
+        "status_code",
+        {
+            **_NAMES,
+            "status_kind": "text",
+            "draws_salary": "bool",
+        },
+    ),
     "quota_types": Master("quota_types", "quota_code", dict(_NAMES)),
     "religions": Master("religions", "religion_code", dict(_NAMES)),
-    "leave_types": Master("leave_types", "leave_code", {
-        **_NAMES, "pay_rule": "text", "accrual_rule": "text", "accrual_divisor": "int",
-        "annual_quota_days": "int", "max_balance_days": "int", "max_days_per_spell": "int",
-        "max_times_in_service": "int", "gender_rule": "text", "is_encashable": "bool",
-        "needs_certificate": "bool", "is_prl": "bool", "rules_confirmed": "bool",
-    }),
-    "exam_levels": Master("exam_levels", "level_code", {
-        **_NAMES, "level_rank": "int", "needs_board": "bool",
-    }),
+    "leave_types": Master(
+        "leave_types",
+        "leave_code",
+        {
+            **_NAMES,
+            "pay_rule": "text",
+            "accrual_rule": "text",
+            "accrual_divisor": "int",
+            "annual_quota_days": "int",
+            "max_balance_days": "int",
+            "max_days_per_spell": "int",
+            "max_times_in_service": "int",
+            "gender_rule": "text",
+            "is_encashable": "bool",
+            "needs_certificate": "bool",
+            "is_prl": "bool",
+            "rules_confirmed": "bool",
+        },
+    ),
+    "exam_levels": Master(
+        "exam_levels",
+        "level_code",
+        {
+            **_NAMES,
+            "level_rank": "int",
+            "needs_board": "bool",
+        },
+    ),
     "education_boards": Master("education_boards", "board_code", dict(_NAMES)),
 }
 
@@ -228,8 +268,13 @@ async def create_pay_scale(conn: AsyncConnection[Any], args: PayScaleCreate) -> 
         conn,
         _INSERT_SCALE,
         (
-            args.scale_code, args.name_en, args.effective_from, args.effective_to,
-            args.annual_increment_bps, args.step_rounding_poisha, args.is_current,
+            args.scale_code,
+            args.name_en,
+            args.effective_from,
+            args.effective_to,
+            args.annual_increment_bps,
+            args.step_rounding_poisha,
+            args.is_current,
         ),
     )
     assert scale is not None  # noqa: S101

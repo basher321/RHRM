@@ -6,7 +6,9 @@ requires-python = ">=3.12,<3.13"
 # The package versions are pinned in the project's single requirements file,
 # ../requirements.txt, and installed into ../.venv by tools/setup.ps1.
 # Runtime: fastapi, uvicorn, psycopg, psycopg-pool, pydantic, pydantic-settings,
-# python-multipart and argon2-cffi (password hashing, spec 31).
+# python-multipart and argon2-cffi (password hashing, spec 31); report output (spec 41):
+# playwright (PDF through headless Chromium), openpyxl, python-docx and jinja2; ldap3
+# (single sign-on in LDAP mode, spec 42).
 
 [tool.ruff]
 line-length = 110

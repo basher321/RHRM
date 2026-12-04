@@ -85,7 +85,10 @@ async def create_rule(conn: AsyncConnection[Any], args: RuleCreate) -> dict[str,
         conn,
         _INSERT_RULE,
         (
-            args.action, args.requires_approval, args.max_amount_poisha, args.resource_code,
+            args.action,
+            args.requires_approval,
+            args.max_amount_poisha,
+            args.resource_code,
             args.approver_role_code,
         ),
     )

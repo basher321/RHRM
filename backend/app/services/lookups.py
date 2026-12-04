@@ -75,6 +75,98 @@ _QUERIES: dict[str, LiteralString] = {
         "      OR o.id IN (SELECT s FROM hr.user_scope_offices() AS s))"
         " ORDER BY o.office_code"
     ),
+    "leave_types": (
+        "SELECT id, leave_code AS code, name_en, name_bn, jsonb_build_object('has_balance', has_balance) AS"
+        " extra"
+        " FROM hr.leave_types WHERE is_active ORDER BY sort_order, leave_code"
+    ),
+    "medical_claim_types": (
+        "SELECT id, claim_type_code AS code, name_en, name_bn, '{}'::jsonb AS extra"
+        " FROM hr.medical_claim_types WHERE is_active ORDER BY sort_order, claim_type_code"
+    ),
+    "nominee_schemes": (
+        "SELECT id, scheme_code AS code, name_en, name_bn, '{}'::jsonb AS extra"
+        " FROM hr.nominee_schemes WHERE is_active ORDER BY sort_order, scheme_code"
+    ),
+    "training_courses": (
+        "SELECT id, course_code AS code, title_en AS name_en, title_bn AS name_bn, jsonb_build_object("
+        "'trainee_level', trainee_level) AS extra FROM hr.training_courses WHERE is_active"
+        " ORDER BY sort_order, course_code"
+    ),
+    "pay_grades": (
+        "SELECT g.id, s.scale_code || '-' || g.grade_no AS code,"
+        " 'Grade ' || g.grade_no || ' (' || s.name_en || ')' AS name_en, NULL::text AS name_bn,"
+        " jsonb_build_object('grade_no', g.grade_no, 'start_basic_poisha', g.start_basic_poisha) AS extra"
+        " FROM hr.pay_grades g JOIN hr.pay_scales s ON s.id = g.pay_scale_id"
+        " ORDER BY s.effective_from DESC, g.grade_no"
+    ),
+    "loan_types": (
+        "SELECT id, loan_type_code AS code, name_en, name_bn, jsonb_build_object("
+        "'default_interest_bps', default_interest_bps, 'max_installments', max_installments) AS extra"
+        " FROM hr.loan_types WHERE is_active ORDER BY sort_order, loan_type_code"
+    ),
+    "welfare_schemes": (
+        "SELECT id, scheme_code AS code, name_en, name_bn, jsonb_build_object("
+        "'scheme_kind', scheme_kind, 'amount_poisha', amount_poisha) AS extra"
+        " FROM hr.welfare_schemes WHERE is_active ORDER BY sort_order, scheme_code"
+    ),
+    "acr_templates": (
+        "SELECT id, template_code AS code, name_en, name_bn, '{}'::jsonb AS extra"
+        " FROM hr.acr_form_templates WHERE is_active ORDER BY name_en"
+    ),
+    "pf_accounts": (
+        "SELECT a.id, a.index_no AS code, a.index_no || ' - ' || coalesce(n.name_en, '') AS name_en,"
+        " NULL::text AS name_bn, jsonb_build_object('employee_id', a.employee_id) AS extra"
+        " FROM hr.pf_accounts a JOIN hr.employees e ON e.id = a.employee_id"
+        " LEFT JOIN hr.employee_names n ON n.employee_id = a.employee_id AND n.effective_to IS NULL"
+        " WHERE a.status = 'active' ORDER BY a.index_no"
+    ),
+    "training_calendars": (
+        "SELECT id, fiscal_year::text AS code, 'FY ' || hr.fiscal_year_label(fiscal_year) AS name_en,"
+        " NULL::text AS name_bn, '{}'::jsonb AS extra FROM hr.training_calendars ORDER BY fiscal_year DESC"
+    ),
+    "audits": (
+        "SELECT a.id, a.audit_no AS code, a.audit_no || ' - ' || o.name_en AS name_en, NULL::text AS name_bn,"
+        " jsonb_build_object('audit_kind', a.audit_kind) AS extra"
+        " FROM hr.audits a JOIN hr.offices o ON o.id = a.audited_office_id ORDER BY a.report_received_on DESC"
+    ),
+    "loan_applications": (
+        "SELECT a.id, a.application_no AS code, a.application_no || ' - ' || coalesce(n.name_en, '') AS"
+        " name_en,"
+        " NULL::text AS name_bn, jsonb_build_object('employee_id', a.employee_id, 'loan_type_id',"
+        " a.loan_type_id,"
+        " 'requested_amount_poisha', a.requested_amount_poisha) AS extra"
+        " FROM hr.loan_applications a JOIN hr.employees e ON e.id = a.employee_id"
+        " LEFT JOIN hr.employee_names n ON n.employee_id = a.employee_id AND n.effective_to IS NULL"
+        " WHERE a.status = 'submitted' ORDER BY a.applied_on DESC"
+    ),
+    "loans": (
+        "SELECT l.id, l.loan_no AS code, l.loan_no || ' - ' || coalesce(n.name_en, '') AS name_en,"
+        " NULL::text AS name_bn, '{}'::jsonb AS extra"
+        " FROM hr.loans l JOIN hr.employees e ON e.id = l.employee_id"
+        " LEFT JOIN hr.employee_names n ON n.employee_id = l.employee_id AND n.effective_to IS NULL"
+        " WHERE l.status IN ('sanctioned', 'disbursed') ORDER BY l.loan_no"
+    ),
+    "acrs": (
+        "SELECT a.id, a.acr_year::text AS code, a.acr_year || ' - ' || coalesce(n.name_en, '') AS name_en,"
+        " NULL::text AS name_bn, '{}'::jsonb AS extra"
+        " FROM hr.acrs a JOIN hr.employees e ON e.id = a.employee_id"
+        " LEFT JOIN hr.employee_names n ON n.employee_id = a.employee_id AND n.effective_to IS NULL"
+        " WHERE a.status NOT IN ('final', 'cancelled') ORDER BY a.acr_year DESC"
+    ),
+    "training_institutes": (
+        "SELECT id, institute_code AS code, name_en, name_bn, jsonb_build_object('institute_kind',"
+        " institute_kind) AS extra"
+        " FROM hr.training_institutes WHERE is_active ORDER BY sort_order, institute_code"
+    ),
+    "training_nominations": (
+        "SELECT n.id, b.batch_code AS code, b.batch_code || ' - ' || coalesce(nm.name_en, '') AS name_en,"
+        " NULL::text AS name_bn, jsonb_build_object('status', n.status) AS extra"
+        " FROM hr.training_nominations n JOIN hr.training_batches b ON b.id = n.batch_id"
+        " JOIN hr.employees e ON e.id = n.employee_id"
+        " LEFT JOIN hr.employee_names nm ON nm.employee_id = n.employee_id AND nm.effective_to IS NULL"
+        " WHERE n.status IN ('attended', 'completed') ORDER BY b.start_date DESC"
+    ),
     "departments": (
         "SELECT id, dept_code AS code, name_en, name_bn, jsonb_build_object('office_id', office_id) AS extra"
         " FROM hr.departments WHERE is_active AND (%(office)s::uuid IS NULL OR office_id = %(office)s::uuid)"

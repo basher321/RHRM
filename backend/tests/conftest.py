@@ -151,6 +151,8 @@ async def auth_env(settings: Settings) -> AsyncIterator[AuthEnv]:
             if superadmin is None:
                 pytest.fail("superadmin not found (run db/tools/migrate.ps1 -Seed)")
             application.state.db = _SharedConnectionDatabase(base, conn)
+            # Report jobs wait for reports.drain() and use the shared connection one at a time.
+            application.state.reports.hold = True
             transport = httpx.ASGITransport(app=application)
             try:
                 async with httpx.AsyncClient(transport=transport, base_url="http://test") as http:

@@ -11,10 +11,12 @@ request_id and user_id are left as they are so log lines can be correlated.
 
 import json
 import logging
+import logging.handlers
 import re
 import sys
 import traceback
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 # Asia/Dhaka is UTC+6 all year (no daylight saving); a fixed offset needs no tz database.
@@ -103,13 +105,32 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(masked, ensure_ascii=False, default=str)
 
 
-def setup_logging(level: str) -> None:
-    """JSON lines on stdout for the app and uvicorn; uvicorn's own access log is off."""
+LOG_FILE_NAME = "rakub.log"
+
+
+def file_handler(log_dir: Path, keep_days: int = 30) -> logging.handlers.TimedRotatingFileHandler:
+    """JSON lines in <log_dir>/rakub.log, rotated at midnight (rakub.log.YYYY-MM-DD) and kept
+    for keep_days files (spec 42). Masking applies exactly as on stdout."""
+    log_dir.mkdir(parents=True, exist_ok=True)
+    handler = logging.handlers.TimedRotatingFileHandler(
+        log_dir / LOG_FILE_NAME, when="midnight", backupCount=keep_days, encoding="utf-8", delay=True
+    )
+    handler.setFormatter(JsonFormatter())
+    handler.addFilter(SecretMaskingFilter())
+    return handler
+
+
+def setup_logging(level: str, log_dir: Path | None = None, keep_days: int = 30) -> None:
+    """JSON lines on stdout for the app and uvicorn (and in rotating files when log_dir is
+    set); uvicorn's own access log is off."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(SecretMaskingFilter())
+    handlers: list[logging.Handler] = [handler]
+    if log_dir is not None:
+        handlers.append(file_handler(log_dir, keep_days))
     root = logging.getLogger()
-    root.handlers[:] = [handler]
+    root.handlers[:] = handlers
     root.setLevel(level)
     for name in ("uvicorn", "uvicorn.error"):
         logger = logging.getLogger(name)

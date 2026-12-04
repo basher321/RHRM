@@ -47,14 +47,34 @@ class Kind:
 
 KINDS: tuple[Kind, ...] = (
     Kind("education", "employee_education", "passing_year, exam_name", EducationIn, EducationPatch),
-    Kind("banking-diplomas", "employee_banking_diplomas", "passed_month, exam, part",
-         BankingDiplomaIn, BankingDiplomaPatch),
-    Kind("professional-degrees", "employee_professional_degrees", "passing_year, degree",
-         ProfessionalDegreeIn, ProfessionalDegreePatch),
-    Kind("computer-courses", "employee_computer_courses", "passing_date, course_title",
-         ComputerCourseIn, ComputerCoursePatch),
-    Kind("prior-experience", "employee_prior_experience", "from_date, organisation",
-         PriorExperienceIn, PriorExperiencePatch),
+    Kind(
+        "banking-diplomas",
+        "employee_banking_diplomas",
+        "passed_month, exam, part",
+        BankingDiplomaIn,
+        BankingDiplomaPatch,
+    ),
+    Kind(
+        "professional-degrees",
+        "employee_professional_degrees",
+        "passing_year, degree",
+        ProfessionalDegreeIn,
+        ProfessionalDegreePatch,
+    ),
+    Kind(
+        "computer-courses",
+        "employee_computer_courses",
+        "passing_date, course_title",
+        ComputerCourseIn,
+        ComputerCoursePatch,
+    ),
+    Kind(
+        "prior-experience",
+        "employee_prior_experience",
+        "from_date, organisation",
+        PriorExperienceIn,
+        PriorExperiencePatch,
+    ),
     Kind("siblings", "employee_siblings", "date_of_birth NULLS LAST, name_en", SiblingIn, SiblingPatch),
 )
 BY_URL = {k.url: k for k in KINDS}

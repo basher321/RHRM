@@ -1,0 +1,6 @@
+{% extends "letter_base.html" %}
+{% block refline %}<p>{% if r.order_no %}Ref: {{ r.order_no }}{% endif %}{% if r.release_date %} &nbsp; Date: {{ r.release_date }}{% endif %}</p>{% endblock %}
+{% block body %}
+<p>Release letter</p>
+<p>In terms of office order {{ r.order_no }} dated {{ r.order_date }}, {{ r.employee_name_en }} (ID {{ r.employee_no }}), {{ r.from_designation_name_en }}, is released from {{ r.from_office_name_en }} on {{ r.release_date }} to join {{ r.to_office_name_en }}.</p>
+{% endblock %}
