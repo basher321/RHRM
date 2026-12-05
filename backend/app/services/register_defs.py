@@ -600,12 +600,14 @@ R["train.hist"] = Register(
         "  t.institute_text, t.from_date, t.to_date, t.training_type,"
         "  coalesce(t.duration_text, t.duration_value || ' ' || t.duration_unit) AS duration_text,"
         "  t.feedback_score, t.remarks, NULL::text AS certificate_no, true AS editable,"
+        "  t.title_text, t.evaluation_text,"
         "  t.created_at, t.updated_at FROM hr.employee_external_trainings t"
         " UNION ALL"
         " SELECT n.id, n.employee_id, 'in_house', c.title_en, i.name_en, NULL, b.start_date, b.end_date,"
         "  'in_house', c.duration_value || ' ' || c.duration_unit,"
         "  (SELECT round(avg(f.rating_x100) / 100.0)::smallint FROM hr.training_feedback f"
         "    WHERE f.nomination_id = n.id), n.result_text, n.certificate_no, false,"
+        "  NULL::text, NULL::text,"
         "  n.created_at, n.updated_at"
         "  FROM hr.training_nominations n JOIN hr.training_batches b ON b.id = n.batch_id"
         "  JOIN hr.training_courses c ON c.id = b.course_id JOIN hr.training_institutes i ON i.id ="
@@ -630,6 +632,8 @@ R["train.hist"] = Register(
         "training_type",
         "feedback_score",
         "remarks",
+        "title_text",
+        "evaluation_text",
     ),
     edit=(
         "course_title",
@@ -639,6 +643,8 @@ R["train.hist"] = Register(
         "training_type",
         "feedback_score",
         "remarks",
+        "title_text",
+        "evaluation_text",
     ),
     required=("employee_id", "course_title"),
 )

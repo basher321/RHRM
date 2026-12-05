@@ -19,6 +19,11 @@ export interface EmpAddress {
   geo_district_id: string;
   district_name_en: string | null;
   thana_name_en: string | null;
+  thana_text?: string | null;
+  village?: string | null;
+  house_no?: string | null;
+  road_block?: string | null;
+  union_ward?: string | null;
 }
 
 export interface EmpRecord {

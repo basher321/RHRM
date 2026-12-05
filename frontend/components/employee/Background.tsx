@@ -37,7 +37,7 @@ export function qualificationDefs(id: string): ChildDef[] {
       id,
       "education",
       "Educational Qualifications",
-      [t("exam_name", "Name of Exam"), t("passing_year", "Passing Year"), t("institution", "Name of Institution"), t("university_name", "University / Board"), t("result_text", "Result"), t("group_subject", "Group / Major Subject")],
+      [t("exam_name", "Name of Exam"), t("passing_year", "Passing Year"), t("institution", "Name of Institution"), t("university_name", "University / Board"), t("result_text", "Result"), t("group_subject", "Group / Major Subject"), t("session_text", "Session"), t("exam_roll", "Exam Roll")],
       [
         { k: "exam_level_id", t: "Exam level", type: "lookup", lookup: "exam_levels", req: true, edit: false },
         { k: "exam_name", t: "Name of Exam", req: true },
@@ -49,6 +49,9 @@ export function qualificationDefs(id: string): ChildDef[] {
         { k: "result_type", t: "Result type", type: "select", req: true, opts: [["division", "Division"], ["class", "Class"], ["gpa", "GPA"], ["cgpa", "CGPA"], ["grade", "Grade"], ["pass", "Pass"]] },
         { k: "result_text", t: "Result" },
         { k: "gpa_x100", t: "GPA / CGPA", type: "x100" },
+        { k: "duration_years", t: "Duration in Years", type: "number", min: 1, max: 20 },
+        { k: "session_text", t: "Session", help: "e.g. 2008-09" },
+        { k: "exam_roll", t: "Exam Roll" },
       ],
     ),
     kind(
@@ -89,6 +92,58 @@ export function qualificationDefs(id: string): ChildDef[] {
         { k: "duration_unit", t: "Duration unit", type: "select", opts: UNITS },
         { k: "passing_date", t: "Passing Date", type: "date", req: true },
         { k: "institution", t: "Name of Institution", req: true },
+      ],
+    ),
+  ];
+}
+
+const GENDER: [string, string][] = [
+  ["male", "Male"],
+  ["female", "Female"],
+  ["third_gender", "Third gender"],
+];
+const nidCol: ColDef = { t: "National ID No.", k: "nid_last4", fmt: (r) => (r.nid_last4 ? `****${String(r.nid_last4)}` : "") };
+const nidField = { k: "nid", t: "National ID No.", help: "10, 13 or 17 digits. Stored encrypted; only the last 4 digits are shown. Type a number only to add or replace it." };
+const cap = (v: unknown) => String(v ?? "").replace(/_/g, " ").replace(/^w/, (c) => c.toUpperCase());
+
+/** Spouse and children (spec 47): the Personal Data Sheet's family parts. */
+export function pdsFamilyDefs(id: string): ChildDef[] {
+  return [
+    kind(
+      id,
+      "spouses",
+      "Spouse Information",
+      [t("name_en", "Name"), { t: "Relation", k: "relation", fmt: (r) => cap(r.relation) }, d("date_of_birth", "Date of Birth"), nidCol, t("mobile", "Contact No."), t("organisation", "Organization"), t("designation_text", "Designation / Profession")],
+      [
+        { k: "name_en", t: "Name", req: true },
+        { k: "gender", t: "Gender", type: "select", opts: GENDER },
+        { k: "relation", t: "Relation", type: "select", opts: [["wife", "Wife"], ["husband", "Husband"]] },
+        { k: "father_name", t: "Father's Name" },
+        { k: "mother_name", t: "Mother's Name" },
+        { k: "date_of_birth", t: "Date of Birth", type: "date" },
+        nidField,
+        { k: "mobile", t: "Contact No." },
+        { k: "address", t: "Present Address", type: "area" },
+        { k: "organisation", t: "Organization" },
+        { k: "organisation_address", t: "Organization Address", type: "area" },
+        { k: "designation_text", t: "Designation / Profession" },
+      ],
+    ),
+    kind(
+      id,
+      "children",
+      "Children Information",
+      [t("name_en", "Child Name"), { t: "Gender", k: "gender", fmt: (r) => cap(r.gender) }, d("date_of_birth", "Date of Birth"), nidCol, t("birth_certificate_no", "Birth Cert. No."), { t: "Disabled", k: "is_disabled", fmt: (r) => (r.is_disabled === true ? "Yes" : r.is_disabled === false ? "No" : "") }, t("last_qualification", "Last Education Qualification")],
+      [
+        { k: "name_en", t: "Child Name", req: true },
+        { k: "gender", t: "Gender", type: "select", opts: GENDER },
+        { k: "date_of_birth", t: "Date of Birth", type: "date" },
+        { k: "nationality", t: "Nationality" },
+        { k: "country_of_residence", t: "Country of Residence" },
+        nidField,
+        { k: "birth_certificate_no", t: "Birth Certificate No." },
+        { k: "is_disabled", t: "Disabled", type: "bool" },
+        { k: "last_qualification", t: "Last Education Qualification" },
       ],
     ),
   ];

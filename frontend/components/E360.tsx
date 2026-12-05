@@ -15,6 +15,7 @@ import { GROUPS, MODS, type Module } from "@/lib/modules";
 import { REGISTERS } from "@/lib/registers";
 import { useSession } from "@/lib/session";
 import { Dialog } from "./Form";
+import { PdsSheet } from "./PdsSheet";
 import { CoHead, SignRow } from "./PrintPreview";
 import { cellText, type RegisterDef, type Row } from "./Register";
 import { Head, Pill } from "./Screen";
@@ -382,6 +383,7 @@ export function E360() {
   const [grp, setGrp] = useState("g1");
   const [doc, setDoc] = useState<{ title: string; cat: string; blocks: Block[] } | null>(null);
   const [err, setErr] = useState("");
+  const [pds, setPds] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -480,6 +482,9 @@ export function E360() {
               {rec.status ? <Pill v={rec.status.name_en} /> : null}
               <button className="btn" onClick={() => setDoc({ title: "Full record", cat: "Statement", blocks: secs.flatMap((s) => s.blocks) })}>
                 Full record document
+              </button>
+              <button className="btn" onClick={() => setPds(rec.id)}>
+                Personal Data Sheet
               </button>
             </div>
           </div>
@@ -592,7 +597,7 @@ export function E360() {
         </div>
       </aside>
       <div className="askc">
-        <Head t="Employee 360" sub='Ask by name, employee ID, file number or NID last 4. Add a word to open one point, for example "E1003 transfer".' />
+        <Head t="Employee 360" sub='Ask by name, employee ID, file number or NID last 4. Add a word to open one point, for example the employee ID followed by "transfer".' />
         <div className="card" style={{ marginTop: 12 }}>
           <form
             className="cmdf q"
@@ -601,7 +606,7 @@ export function E360() {
               void ask(cmd);
             }}
           >
-            <input className="big" placeholder="e.g. E1003  or  Shahana Parvin  or  Rahman transfer" value={cmd} onChange={(e) => setCmd(e.target.value)} aria-label="Employee lookup" />
+            <input className="big" placeholder="Employee ID, name, file number or NID last 4 (add a word such as transfer)" value={cmd} onChange={(e) => setCmd(e.target.value)} aria-label="Employee lookup" />
             <button className="btn pri">Ask</button>
           </form>
           {chips.length ? (
@@ -667,6 +672,7 @@ export function E360() {
         <SideRight />
       </aside>
       {doc ? <DocPaper title={doc.title} cat={doc.cat} who={who} blocks={doc.blocks} onClose={() => setDoc(null)} /> : null}
+      {pds ? <PdsSheet employeeId={pds} onClose={() => setPds(null)} /> : null}
     </div>
   );
 }

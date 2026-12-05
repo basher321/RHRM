@@ -28,9 +28,10 @@ from app.schemas.employees import (
     RevealIn,
     SecretIn,
 )
+from app.schemas.pds import PdsDetailsIn, PdsSecretIn
 from app.security.deps import AuthContext, require
 from app.security.sessions import read_token, token_hash
-from app.services import employees
+from app.services import employees, pds
 
 router = APIRouter(prefix="/api/v1", tags=["employees"])
 
@@ -133,6 +134,39 @@ async def change_name(employee_id: EmployeeId, body: NameChange, auth: Edit) -> 
 async def change_address(employee_id: EmployeeId, body: AddressChange, auth: Edit) -> list[dict[str, Any]]:
     """Closes the current address of that kind the day before effective_from and adds the new one."""
     return await employees.change_address(auth.conn, employee_id, body)
+
+
+@router.get("/employees/{employee_id}/pds")
+async def personal_data_sheet(
+    employee_id: EmployeeId, request: Request, auth: View, response: Response
+) -> dict[str, Any]:
+    """Every field of the Personal Data Sheet (spec 46). Encrypted numbers are shown in full
+    only when the server has the key and the user may see the NID (each reveal is logged);
+    otherwise the last 4 digits."""
+    key = request.app.state.settings.enc_key
+    if key is not None:
+        await auth.conn.execute("SELECT set_config('app.enc_key', %s, true)", (key.get_secret_value(),))
+    response.headers["Cache-Control"] = NO_STORE
+    return await pds.pds(auth.conn, employee_id, key is not None)
+
+
+@router.get("/employees/{employee_id}/pds-details")
+async def get_pds_details(employee_id: EmployeeId, auth: View) -> dict[str, Any]:
+    """The Personal Data Sheet values entered on the Employee Register (spec 47); {} when none."""
+    return await pds.details(auth.conn, employee_id)
+
+
+@router.put("/employees/{employee_id}/pds-details")
+async def put_pds_details(employee_id: EmployeeId, body: PdsDetailsIn, auth: Edit) -> dict[str, Any]:
+    """Writes only the fields sent; null clears a value."""
+    return await pds.save_details(auth.conn, employee_id, body.model_dump(exclude_unset=True))
+
+
+@router.put("/employees/{employee_id}/cash-security")
+async def set_cash_security(employee_id: EmployeeId, body: PdsSecretIn, auth: EncKeyDep) -> dict[str, Any]:
+    """Stores the cash security account encrypted; the answer has the last 4 characters only."""
+    await _require(auth, "edit")
+    return await pds.set_cash_security(auth.conn, employee_id, body.value.get_secret_value())
 
 
 @router.get("/employees/{employee_id}/names")

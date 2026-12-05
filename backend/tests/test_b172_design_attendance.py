@@ -78,7 +78,13 @@ async def test_design_attendance(auth_env: AuthEnv) -> None:
     assert r.status_code == 201, r.text
     assert r.json()["leave_code"] == "b172_study_leave"
 
-    course = await fetch_val(auth_env.conn, "SELECT id FROM hr.training_courses WHERE is_active LIMIT 1")
+    course = await fetch_val(
+        auth_env.conn,
+        "INSERT INTO hr.training_courses (course_code, title_en, trainee_level, duration_value,"
+        " duration_unit)"
+        " VALUES (%s, 'Test course', 'all', 5, 'days') RETURNING id",
+        ("B172-C",),
+    )
     approved = await fetch_val(
         auth_env.conn,
         "SELECT status = 'approved' FROM hr.training_calendars WHERE fiscal_year ="

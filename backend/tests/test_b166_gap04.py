@@ -22,7 +22,13 @@ async def test_training_flow(auth_env: AuthEnv) -> None:
     await self_user(auth_env, "b166_self", trainee)
     client = auth_env.client
     await as_user(auth_env.conn, auth_env.superadmin_id)
-    course = await fetch_val(auth_env.conn, "SELECT id FROM hr.training_courses WHERE is_active LIMIT 1")
+    course = await fetch_val(
+        auth_env.conn,
+        "INSERT INTO hr.training_courses (course_code, title_en, trainee_level, duration_value,"
+        " duration_unit)"
+        " VALUES (%s, 'Test course', 'all', 5, 'days') RETURNING id",
+        ("B166-C",),
+    )
     institute = await fetch_val(
         auth_env.conn, "SELECT id FROM hr.training_institutes WHERE is_active LIMIT 1"
     )

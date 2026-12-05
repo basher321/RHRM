@@ -299,3 +299,20 @@ def diploma_month(year: str | None, month: str | None) -> date | None:
 def digits(v: str | None) -> str | None:
     d = re.sub(r"\D", "", v or "")
     return d or None
+
+
+def poisha(v: str | None) -> int | None:
+    """Whole taka as typed in the old system ('52480', '52,480/-') -> poisha; 0 or text -> None."""
+    raw = re.sub(r"[,\s]|/-$", "", (v or "").strip())
+    if not raw.isdigit() or int(raw) == 0:
+        return None
+    return int(raw) * 100
+
+
+def yes_no(v: str | None) -> str | None:
+    return {"yes": "yes", "no": "no"}.get(norm(v))
+
+
+def whole(v: str | None, low: int = 0, high: int = 32767) -> int | None:
+    raw = (v or "").strip()
+    return int(raw) if raw.isdigit() and low <= int(raw) <= high else None

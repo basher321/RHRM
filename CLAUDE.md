@@ -19,6 +19,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   hr.attendance_punches, hr.login_attempts, hr.report_runs. It copies rows to the
   archive schema first and removes them in the same transaction. Business tables are
   never archived or deleted.
+- One exception, approved by the user on 2026-12-04: Claude may remove the sample
+  (dummy) data that `db/seed/sample/*.sql` put into `rakub_hr_dev`, and nothing else.
+  Each DELETE names the sample rows exactly by their sample keys (codes, numbers, ids
+  from those files) in its WHERE clause; never by date range or pattern alone, never a
+  table-wide DELETE, never DROP or TRUNCATE. Real data (the legacy import, rows entered
+  on screens) and starter data from `db/seed/*.sql` are never removed. Claude shows the
+  list of rows to be removed and waits for the user's yes before running it, and does
+  it in one transaction.
 - Backup scripts may read the database (pg_dump) and copy the file store. They never
   drop, restore over, or overwrite the live database. Restores are done by a DBA
   into a separate database.

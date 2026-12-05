@@ -49,6 +49,10 @@ class AddressIn(_Strict):
     # Design: one address box "(Village/Road, PO, PS, District)"; default: the home district.
     geo_district_id: uuid.UUID | None = None
     effective_from: date | None = None  # default: joining date
+    village: str | None = Field(default=None, max_length=200)
+    house_no: str | None = Field(default=None, max_length=100)
+    road_block: str | None = Field(default=None, max_length=200)
+    union_ward: str | None = Field(default=None, max_length=200)
 
 
 class EmployeeCore(_Strict):
@@ -137,6 +141,10 @@ class AddressChange(_Strict):
     geo_thana_id: uuid.UUID | None = None
     thana_text: str | None = Field(default=None, max_length=100)
     geo_district_id: uuid.UUID | None = None
+    village: str | None = Field(default=None, max_length=200)
+    house_no: str | None = Field(default=None, max_length=100)
+    road_block: str | None = Field(default=None, max_length=200)
+    union_ward: str | None = Field(default=None, max_length=200)
 
 
 class QuotaIn(_Strict):

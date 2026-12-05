@@ -147,7 +147,7 @@ export default function LoginPage() {
           <label htmlFor="rqn">Full name</label>
           <input id="rqn" name="n" required />
           <label htmlFor="rqe">Employee ID</label>
-          <input id="rqe" name="e" placeholder="E1003" required />
+          <input id="rqe" name="e" placeholder="Employee ID" required />
           <label htmlFor="rqb">Office</label>
           <select id="rqb" name="b">
             {BRANCHES.map((b) => (

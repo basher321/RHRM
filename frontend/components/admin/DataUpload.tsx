@@ -9,6 +9,9 @@ import { upload } from "@/lib/api";
 import { readError } from "@/lib/errors";
 import { useSession } from "@/lib/session";
 import { Head, Pill } from "../Screen";
+import { LegacyUpload } from "./LegacyUpload";
+
+const LEGACY = "legacy";
 
 interface Kind {
   id: string;
@@ -83,6 +86,7 @@ function template(k: Kind) {
 export function DataUploadPage() {
   const { can } = useSession();
   const [kind, setKind] = useState<Kind>(KINDS[0]!);
+  const [legacy, setLegacy] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [msg, setMsg] = useState("");
@@ -117,31 +121,44 @@ export function DataUploadPage() {
   }
 
   const checkedOk = report !== null && !report.committed && report.failed === 0;
+  const picker = (
+    <div className="fld">
+      <label htmlFor="du_kind">What to upload</label>
+      <select
+        id="du_kind"
+        value={legacy ? LEGACY : kind.id}
+        onChange={(e) => {
+          setLegacy(e.target.value === LEGACY);
+          setKind(KINDS.find((k) => k.id === e.target.value) ?? KINDS[0]!);
+          setReport(null);
+          setMsg("");
+        }}
+      >
+        {KINDS.map((k) => (
+          <option key={k.id} value={k.id}>
+            {k.t}
+          </option>
+        ))}
+        <option value={LEGACY}>Old HR system database (.sql dump)</option>
+      </select>
+    </div>
+  );
+  const head = <Head t="Data Upload" sub="Load existing records from a CSV or Excel file, or the old HR system's database. Every record is checked first." />;
+  if (legacy)
+    return (
+      <>
+        {head}
+        <LegacyUpload picker={picker} initialFile={file && /\.sql$/i.test(file.name) ? file : null} />
+      </>
+    );
   return (
     <>
-      <Head t="Data Upload" sub="Load existing records from a CSV or Excel file. Every row is checked first; an import saves all rows or none." />
+      {head}
       <div className="grid two" style={{ marginTop: 12 }}>
         <div className="card">
           <h3>Upload</h3>
           <div className="fg">
-            <div className="fld">
-              <label htmlFor="du_kind">What to upload</label>
-              <select
-                id="du_kind"
-                value={kind.id}
-                onChange={(e) => {
-                  setKind(KINDS.find((k) => k.id === e.target.value) ?? KINDS[0]!);
-                  setReport(null);
-                  setMsg("");
-                }}
-              >
-                {KINDS.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.t}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {picker}
             <div className="fld">
               <label htmlFor="du_file">File (.csv or .xlsx)</label>
               <input
@@ -149,9 +166,12 @@ export function DataUploadPage() {
                 type="file"
                 accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 onChange={(e) => {
-                  setFile(e.target.files?.[0] ?? null);
+                  const f = e.target.files?.[0] ?? null;
+                  setFile(f);
                   setReport(null);
                   setMsg("");
+                  // A .sql file is the old HR system's database: switch to that upload.
+                  if (f && /\.sql$/i.test(f.name)) setLegacy(true);
                 }}
               />
               <small>The first row must hold the column names of the template. At most 5,000 rows and 10 MB.</small>

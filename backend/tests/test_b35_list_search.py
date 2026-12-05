@@ -96,7 +96,10 @@ async def test_list_search(auth_env: AuthEnv) -> None:
             URL, params={**params, "sort": "employee_no", "page_size": "50"}, headers=headers
         )
         assert response.status_code == 200, response.text
-        return [item["employee_no"] for item in response.json()["items"]]
+        # only this test's employees: real data in the database may match the same words
+        return [
+            item["employee_no"] for item in response.json()["items"] if item["employee_no"].startswith("B35-")
+        ]
 
     assert await numbers({"q": "রহিম"}) == ["B35-001"]
     assert await numbers({"q": "B35-00?"}) == [f"B35-00{n}" for n in range(1, 7)]

@@ -1,0 +1,23 @@
+# Docker build context for deploy/*.Dockerfile (spec 48). Secrets never enter an image.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pgpass
+pgpass.conf
+.git
+.claude
+.venv
+**/__pycache__
+**/*.pyc
+backend/tests
+frontend/node_modules
+frontend/.next
+frontend/tsconfig.tsbuildinfo
+reference
+specs
+docs
+db/tests
+db/seed/sample
+*.bat
+*.ps1

@@ -125,7 +125,7 @@ async function download(run: Run): Promise<string> {
 
 function ResultTable({ cols, rows }: { cols: Col[]; rows: Record<string, unknown>[] }) {
   return (
-    <div className="tw">
+    <div className="tw rpt">
       <table>
         <thead>
           <tr>
@@ -255,6 +255,7 @@ function RunDrawer({ rep, onClose, onQueued }: { rep: CatReport; onClose: () => 
       </Drawer>
       {result ? (
         <Dialog
+          wide
           title={`${rep.name_en} (${result.total})`}
           onClose={() => setResult(null)}
           acts={

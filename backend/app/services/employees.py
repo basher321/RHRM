@@ -290,8 +290,8 @@ _INSERT_NAME: LiteralString = (
 )
 _INSERT_ADDRESS: LiteralString = (
     "INSERT INTO hr.employee_addresses (employee_id, address_kind, line_en, line_bn, post_office,"
-    " post_code, geo_thana_id, thana_text, geo_district_id, effective_from)"
-    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+    " post_code, geo_thana_id, thana_text, geo_district_id, village, house_no, road_block, union_ward,"
+    " effective_from) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 )
 
 
@@ -381,6 +381,10 @@ async def _insert_address(
             a.geo_thana_id,
             a.thana_text,
             a.geo_district_id,
+            a.village,
+            a.house_no,
+            a.road_block,
+            a.union_ward,
             effective_from,
         ),
     )

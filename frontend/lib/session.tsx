@@ -13,6 +13,7 @@ export interface Me {
   password_expired: boolean;
   idle_expires_at: string;
   absolute_expires_at: string;
+  csrf_token?: string | null;
 }
 
 interface SessionValue {
@@ -74,6 +75,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     api<Me>("/api/v1/auth/me")
       .then((m) => {
         if (!alive) return;
+        // A new or restored tab has an empty sessionStorage: take the token from /me.
+        if (m.csrf_token) setCsrf(m.csrf_token);
         if (m.must_change_password || m.password_expired) {
           toLogin("Change your password before continuing.");
           return;

@@ -71,6 +71,7 @@ export function PrintPreview({ data, onClose }: { data: PrintData; onClose: () =
   return (
     <Dialog
       title="Print preview"
+      wide
       onClose={onClose}
       acts={
         <>

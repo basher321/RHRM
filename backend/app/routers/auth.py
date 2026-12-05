@@ -45,6 +45,7 @@ from app.security.sessions import (
     end_other_sessions,
     end_session,
     new_token,
+    read_token,
     set_session_cookie,
     start_session,
 )
@@ -259,7 +260,7 @@ async def logout(request: Request, auth: SessionDep) -> Response:
 
 
 @router.get("/me", response_model=MeResponse)
-async def me(auth: SessionDep) -> MeResponse:
+async def me(auth: SessionDep, request: Request, response: Response) -> MeResponse:
     conn = auth.conn
     user = await fetch_one(conn, _ME_USER)
     if user is None:  # the user's own row is always visible; this is a safety net
@@ -280,7 +281,19 @@ async def me(auth: SessionDep) -> MeResponse:
         password_expired=auth.password_expired,
         idle_expires_at=auth.idle_expires_at,
         absolute_expires_at=auth.absolute_expires_at,
+        csrf_token=_csrf_for(request, response),
     )
+
+
+def _csrf_for(request: Request, response: Response) -> str | None:
+    """CSRF token for a cookie session, so a new or restored browser tab (whose
+    sessionStorage is empty) can still save. None for Bearer clients (exempt)."""
+    settings = _settings(request)
+    found = read_token(request, settings.cookie_name)
+    if found is None or found[1] != "cookie":
+        return None
+    response.headers["Cache-Control"] = "no-store"
+    return csrf_token(settings.session_secret, found[0])
 
 
 @router.get("/session", response_model=SessionInfo)

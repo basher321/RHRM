@@ -83,3 +83,18 @@ fixed in the old data or entered by hand, and a re-run adds them.
 The saving run (`--commit`) is started by the user, with `RAKUB_ENC_KEY` set in their own
 terminal: an employee loaded without the key keeps no NID / E-TIN / salary account, and a
 re-run skips employees that already exist.
+
+## Upload screen (2026-12-04, user request)
+
+Settings > Data Upload > "Old HR system database (.sql dump)" (frontend
+components/admin/LegacyUpload.tsx). Same import as the command, run on the server in the
+background (app/legacy/jobs.py), recorded in the audit log under the signed-in user:
+
+    POST /api/v1/admin/legacy-import                     upload (max 512 MB), starts the check
+    GET  /api/v1/admin/legacy-import/{job_id}            state, counts, problem summary
+    POST /api/v1/admin/legacy-import/{job_id}/commit     import the checked file
+    GET  /api/v1/admin/legacy-import/{job_id}/files/{name}  problem reports (CSV)
+
+Needs employee_records create and organisation create. The dump and reports are kept in
+<file store>/legacy_import/<job id>/; the dump is removed after a successful import.
+NID / E-TIN / salary account use the server's RAKUB_ENC_KEY. Test b451.

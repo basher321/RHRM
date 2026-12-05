@@ -63,6 +63,8 @@ class MeResponse(BaseModel):
     password_expired: bool
     idle_expires_at: datetime
     absolute_expires_at: datetime
+    # CSRF token for the cookie session (None for Bearer clients).
+    csrf_token: str | None = None
 
 
 class SessionInfo(BaseModel):

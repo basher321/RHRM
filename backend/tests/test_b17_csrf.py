@@ -47,6 +47,13 @@ async def test_csrf_check(auth_env: AuthEnv) -> None:
     me = await client.get("/api/v1/auth/me", headers=cookie_auth(signed_in, with_csrf=False))
     assert me.status_code == 200, me.text
 
+    # /me hands back the same token, so a new browser tab (empty sessionStorage) can write.
+    assert me.json()["csrf_token"] == signed_in.json()["csrf_token"]
+    from_me = cookie_auth(signed_in, with_csrf=False) | {"X-CSRF-Token": me.json()["csrf_token"]}
+    assert (await client.post(ROUTE, headers=from_me)).status_code == 200
+
     # Bearer requests are exempt.
     token = (await login(client, "b17_user", PASSWORD, api=True)).json()["token"]
     assert (await client.post(ROUTE, headers=bearer(token))).status_code == 200
+    me_bearer = await client.get("/api/v1/auth/me", headers=bearer(token))
+    assert me_bearer.json()["csrf_token"] is None

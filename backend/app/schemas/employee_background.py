@@ -30,6 +30,9 @@ class EducationIn(_Strict):
     result_text: str | None = Field(default=None, max_length=100)
     gpa_x100: int | None = Field(default=None, ge=0, le=1000)
     gpa_scale_x100: int | None = None
+    duration_years: int | None = Field(default=None, ge=1, le=20)
+    session_text: str | None = Field(default=None, max_length=40)
+    exam_roll: str | None = Field(default=None, max_length=40)
     certificate_document_id: uuid.UUID | None = None
 
 
@@ -44,6 +47,9 @@ class EducationPatch(Versioned):
     result_text: str | None = Field(default=None, max_length=100)
     gpa_x100: int | None = Field(default=None, ge=0, le=1000)
     gpa_scale_x100: int | None = None
+    duration_years: int | None = Field(default=None, ge=1, le=20)
+    session_text: str | None = Field(default=None, max_length=40)
+    exam_roll: str | None = Field(default=None, max_length=40)
     certificate_document_id: uuid.UUID | None = None
 
 

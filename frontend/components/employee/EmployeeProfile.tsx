@@ -9,7 +9,7 @@ import { readError } from "@/lib/errors";
 import { fmtD, moneyPoisha, todayIso } from "@/lib/format";
 import { Drawer, Grid, Show } from "../Form";
 import { GENDERS, MARITAL, label, type EmpRecord } from "./types";
-import { BackgroundLists, familyDefs, qualificationDefs } from "./Background";
+import { BackgroundLists, familyDefs, pdsFamilyDefs, qualificationDefs } from "./Background";
 
 const TABS = ["Personal", "Service", "Posting history", "Qualifications", "Experience & family", "Training", "Nominees", "Leave"] as const;
 type Tab = (typeof TABS)[number];
@@ -166,7 +166,7 @@ export function EmployeeProfile({ id, onClose, onEdit }: { id: string; onClose: 
         />
       );
     if (tab === "Qualifications") body = <BackgroundLists defs={qualificationDefs(id)} />;
-    if (tab === "Experience & family") body = <BackgroundLists defs={familyDefs(id)} />;
+    if (tab === "Experience & family") body = <BackgroundLists defs={[...pdsFamilyDefs(id), ...familyDefs(id)]} />;
     if (tab === "Leave")
       body = (
         <Related
