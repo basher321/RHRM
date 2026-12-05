@@ -3,10 +3,10 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "deploy/backend.Dockerfile",
-    "watchPatterns": ["db/migrations/**", "db/seed/*.sql", "db/tools/migrate.sh"]
+    "watchPatterns": ["db/migrations/**", "db/seed/*.sql", "db/tools/migrate.sh", "db/bootstrap/**", "deploy/railway_setup.sh", "deploy/first_setup.sql", "deploy/set_superadmin.py"]
   },
   "deploy": {
-    "startCommand": "/app/db/tools/migrate.sh",
+    "startCommand": "/app/deploy/railway_setup.sh",
     "restartPolicyType": "NEVER"
   }
 }

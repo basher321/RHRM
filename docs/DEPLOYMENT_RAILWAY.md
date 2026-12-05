@@ -26,102 +26,90 @@ Cron times are UTC (Dhaka = UTC+6):
   welfare_monthly, loan_interest, archive.
 - `jobs-yearly`  00:15 UTC on 1 January: casual_year.
 
-## 2. Passwords and keys you will need
+## 2. Passwords and keys (Railway shared variables)
 
-Make these yourself (for example a password manager's generator) and keep them safe.
-They are typed only into Railway's Variables screen, never into a file.
+Make these yourself (for example with a password manager's generator) and keep a safe
+copy. Enter them once in Railway: **Project Settings > Shared Variables**. Never put them
+in a file in the repository.
 
-| Name | Rule |
+| Shared variable | Rule |
 |---|---|
-| `OWNER_PW`  | password for `rakub_owner` |
-| `APP_PW`    | password for `rakub_app` |
-| `REPORT_PW` | password for `rakub_report` |
-| `RAKUB_ENC_KEY` | at least 32 characters. **Losing it loses every encrypted NID, E-TIN and bank account number for good.** |
+| `RAKUB_OWNER_PW`  | password for `rakub_owner` (letters and digits only) |
+| `RAKUB_APP_PW`    | password for `rakub_app` (letters and digits only) |
+| `RAKUB_REPORT_PW` | password for `rakub_report` (letters and digits only) |
+| `RAKUB_ENC_KEY`   | at least 32 characters. **Losing it loses every encrypted NID, E-TIN and bank account number for good.** |
 | `RAKUB_SESSION_SECRET` | at least 32 characters |
+| `RAKUB_SUPERADMIN_PASSWORD` | first password of `superadmin`; at least 10 characters with letters and digits, not containing "superadmin". You must change it at first sign-in. |
 
-Use letters and digits only in the three database passwords, so they can sit inside a
-connection URL without escaping.
+## 3. Steps (all in the Railway dashboard)
 
-## 3. Steps
+### 3.1 Database
+Railway > New Project > **Deploy PostgreSQL**. Keep the service name `Postgres` and
+check that its version is 16 or newer. Then add the shared variables of section 2.
 
-### 3.1 Project and database
-1. Railway > New Project > **Deploy PostgreSQL**. Rename the service to `Postgres`.
-   Check that its version is 16 or newer.
-2. In `Postgres` > Settings > Networking, turn on the **TCP Proxy** (needed once, for
-   step 3.2). Note the public host and port shown in the Connect tab.
+### 3.2 Services from GitHub
+For each service below: **New > GitHub Repo > basher321/RHRM** (branch `main`), rename
+the service, set **Settings > Config-as-code** to the file in the table of section 1,
+paste the variables (Variables > Raw editor), then deploy. Type the `${{...}}` references
+exactly as written: Railway fills them in.
 
-### 3.2 Roles and database (once, from your PC)
-In Git Bash or PowerShell in `D:\RHRM` (psql 16+ installed):
-
+**1. migrate** (deploy this one first and wait until it finishes)
 ```
-psql -X "postgresql://postgres:<postgres password>@<public host>:<port>/railway" -v ON_ERROR_STOP=1 -v db_name=rakub_hr -v owner_pw=<OWNER_PW> -v app_pw=<APP_PW> -v report_pw=<REPORT_PW> -f db/bootstrap/010_cloud_roles_and_db.sql
-```
-
-It must end with "Bootstrap complete". You may turn the TCP Proxy off again afterwards.
-
-### 3.3 Services from GitHub
-For each service below: in the project, **New > GitHub Repo > basher321/RHRM**, choose
-the branch, rename the service, then in **Settings > Config-as-code** set the config file
-path from the table in section 1. Add the variables **before** the first deploy (use
-"Raw editor"). `${{Postgres.PGHOST}}` and `${{Postgres.PGPORT}}` are Railway references to
-the database's private address: type them exactly like that.
-
-**migrate**
-```
+RAKUB_SUPERUSER_URL=${{Postgres.DATABASE_URL}}
 PGHOST=${{Postgres.PGHOST}}
 PGPORT=${{Postgres.PGPORT}}
-PGDATABASE=rakub_hr
-PGUSER=rakub_owner
-PGPASSWORD=<OWNER_PW>
-RAKUB_MIGRATE_SEED=1
+RAKUB_DB_NAME=rakub_hr
+RAKUB_OWNER_PW=${{shared.RAKUB_OWNER_PW}}
+RAKUB_APP_PW=${{shared.RAKUB_APP_PW}}
+RAKUB_REPORT_PW=${{shared.RAKUB_REPORT_PW}}
+RAKUB_SUPERADMIN_PASSWORD=${{shared.RAKUB_SUPERADMIN_PASSWORD}}
 ```
-Deploy it and read its log: every migration `APPLIED`, every seed `SEEDED`, then
-"Migrations complete." **Then delete the `RAKUB_MIGRATE_SEED` variable** so later deploys
-run only new migrations. (Seed files are meant for the first setup only.)
+It runs `deploy/railway_setup.sh` by itself: creates the roles and the `rakub_hr`
+database, applies every migration, and on the first install loads the starter data,
+creates an active Head Office (HO-0001, rename it later on the Offices screen) and sets
+the superadmin password. The log ends with "Railway database setup complete." On later
+deploys it only applies new migrations. If the first install stopped part-way, fix the
+cause, add `RAKUB_MIGRATE_SEED=1`, redeploy once, then remove that variable.
 
-**backend**
+**2. backend**
 ```
 PORT=8000
 RAKUB_ENV=production
-RAKUB_DB_DSN=postgresql://rakub_app:<APP_PW>@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/rakub_hr
-RAKUB_ENC_KEY=<RAKUB_ENC_KEY>
-RAKUB_SESSION_SECRET=<RAKUB_SESSION_SECRET>
+RAKUB_DB_DSN=postgresql://rakub_app:${{shared.RAKUB_APP_PW}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/rakub_hr
+RAKUB_ENC_KEY=${{shared.RAKUB_ENC_KEY}}
+RAKUB_SESSION_SECRET=${{shared.RAKUB_SESSION_SECRET}}
 RAKUB_REQUIRE_HTTPS=false
 RAKUB_FILE_STORE_DIR=/data/files
 RAKUB_SSO_MODE=off
 ```
-Then: right-click the service > **Attach Volume**, mount path `/data`.
-Do **not** generate a public domain for the backend.
-(`RAKUB_REQUIRE_HTTPS=false` is safe only because the backend has no public domain;
-the session cookie is still marked Secure.)
+Right-click the service > **Attach Volume**, mount path `/data`.
+Do **not** generate a public domain for the backend. (`RAKUB_REQUIRE_HTTPS=false` is
+safe only because the backend has no public domain; the session cookie stays Secure.)
 
-**frontend**
+**3. frontend**
 ```
 RAKUB_BACKEND_URL=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000
 ```
-Then Settings > Networking > **Generate Domain**. This is the address users open.
-If you rename the backend service, change `backend` in this reference too, and redeploy
-the frontend (the address is fixed when the frontend is built).
+Settings > Networking > **Generate Domain**. This is the address users open.
+If you rename the backend service, change `backend` in this reference and redeploy the
+frontend (the address is fixed when the frontend is built).
 
-**jobs-daily, jobs-monthly, jobs-yearly** (the same variables for each)
+**4. jobs-daily, jobs-monthly, jobs-yearly** (the same variables for each)
 ```
 RAKUB_ENV=production
-RAKUB_DB_DSN=postgresql://rakub_app:<APP_PW>@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/rakub_hr
-RAKUB_ENC_KEY=<RAKUB_ENC_KEY>
-RAKUB_SESSION_SECRET=<RAKUB_SESSION_SECRET>
+RAKUB_DB_DSN=postgresql://rakub_app:${{shared.RAKUB_APP_PW}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/rakub_hr
+RAKUB_ENC_KEY=${{shared.RAKUB_ENC_KEY}}
+RAKUB_SESSION_SECRET=${{shared.RAKUB_SESSION_SECRET}}
 ```
-Optional, for the daily database health check (runs as rakub_owner), on `jobs-daily` only:
+On `jobs-daily` only, for the daily database health check (runs as rakub_owner):
 ```
-RAKUB_BACKUP_DB_DSN=postgresql://rakub_owner:<OWNER_PW>@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/rakub_hr
+RAKUB_BACKUP_DB_DSN=postgresql://rakub_owner:${{shared.RAKUB_OWNER_PW}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/rakub_hr
 ```
 
-### 3.4 First sign-in
-1. Set the superadmin password once: backend service > the latest deployment >
-   **SSH** (or `railway ssh --service backend` with the Railway CLI), then
-   `python -m app.cli set-superadmin-password` and type the password twice.
-2. Open the frontend URL and sign in as `superadmin`.
-3. Create the Head Office (setup screens > Offices, office level Head Office) before Settings > Data Upload >
-   Old HR system database: the import needs an active head office.
+### 3.3 First sign-in
+Open the frontend URL, sign in as `superadmin` with `RAKUB_SUPERADMIN_PASSWORD`, and set
+a new password when asked. Then load the old HR data from Settings > Data Upload > Old
+HR system database.
 
 ## 4. Every later update
 

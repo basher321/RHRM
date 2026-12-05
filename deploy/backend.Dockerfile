@@ -29,9 +29,9 @@ RUN pip install -r /app/requirements.txt \
 
 COPY backend /app/backend
 COPY db /app/db
-COPY deploy/run_jobs.sh /app/deploy/run_jobs.sh
-RUN sed -i 's/\r$//' /app/db/tools/migrate.sh /app/deploy/run_jobs.sh \
- && chmod +x /app/db/tools/migrate.sh /app/deploy/run_jobs.sh
+COPY deploy/run_jobs.sh deploy/railway_setup.sh deploy/first_setup.sql deploy/set_superadmin.py /app/deploy/
+RUN sed -i 's/\r$//' /app/db/tools/migrate.sh /app/deploy/*.sh \
+ && chmod +x /app/db/tools/migrate.sh /app/deploy/*.sh
 
 WORKDIR /app/backend
 EXPOSE 8000

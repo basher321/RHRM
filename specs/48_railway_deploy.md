@@ -30,22 +30,32 @@ New files only, plus documentation:
    the standard libpq variables (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`,
    `PGDATABASE`); never prints the password. Sample data is not supported here.
 5. `db/bootstrap/010_cloud_roles_and_db.sql`: the same as `000_create_roles_and_db.sql`
-   but the database name is a psql variable (`-v db_name=rakub_hr`). Run once by the
-   user as Railway's `postgres` superuser.
+   but the database name is a psql variable (`-v db_name=rakub_hr`). Run by the migrate
+   service (item 9) as Railway's `postgres` superuser; safe to repeat.
 6. `deploy/run_jobs.sh daily|monthly|yearly`: runs the spec 42 jobs of that group one
    after another with `python -m app.jobs <code>`; carries on after a failure, exits 1
    if any failed. `health` runs only when `RAKUB_BACKUP_DB_DSN` is set.
 7. Railway config-as-code files `deploy/railway/*.json`, one per service:
    - `backend.json`  web service, health check `/api/v1/health`.
    - `frontend.json` web service, health check `/login`.
-   - `migrate.json`  same image as the backend; start command `migrate.sh`, never
-     restarted. Holds the `rakub_owner` password so the backend does not.
+   - `migrate.json`  same image as the backend; start command
+     `deploy/railway_setup.sh`, never restarted. Holds the `rakub_owner` and `postgres`
+     passwords so the backend does not.
    - `jobs-daily.json`   cron `30 18 * * *`  (00:30 Asia/Dhaka).
    - `jobs-monthly.json` cron `15 0 1 * *`   (06:15 Asia/Dhaka on day 1).
    - `jobs-yearly.json`  cron `15 0 1 1 *`   (06:15 Asia/Dhaka on 1 January).
    Railway cron runs in UTC; Dhaka is UTC+6. Monthly and yearly jobs move from about
    02:30-04:00 to 06:15 Dhaka so that they still run on day 1 in Dhaka.
 8. `docs/DEPLOYMENT_RAILWAY.md`: step-by-step guide and the list of variables.
+9. `deploy/railway_setup.sh` (added at the user's request "Railway should do
+   everything"): on every deploy of the migrate service runs the cloud bootstrap as
+   Railway's `postgres` superuser, then `migrate.sh`. On the first install (no
+   `hr.schema_migrations` yet) it also loads `db/seed/*.sql`, runs
+   `deploy/first_setup.sql` (an active Head Office HO-0001 when none exists) and, when
+   `RAKUB_SUPERADMIN_PASSWORD` is set, `deploy/set_superadmin.py` (the non-interactive
+   form of `app.cli set-superadmin-password`; superadmin must change it at first
+   sign-in; nothing changes when it is already set).
+
 ## Decisions
 
 - The backend has no public domain. Browsers reach only the frontend; Next.js passes
@@ -59,8 +69,10 @@ New files only, plus documentation:
 - Single sign-on (IIS / LDAP) is not available on Railway: `RAKUB_SSO_MODE=off`.
 - Passwords, `RAKUB_ENC_KEY` and `RAKUB_SESSION_SECRET` are entered by the user in
   Railway's variables screen. They are never written in any file in the repository.
+- Passwords and keys live in Railway shared variables and are referenced by the
+  services (`${{shared.NAME}}`).
 - Claude does not connect to Railway or its database (CLAUDE.md). The user creates the
-  services and runs the bootstrap and the first superadmin password.
+  services in the Railway dashboard; everything else runs inside Railway.
 
 ## Out of scope
 
